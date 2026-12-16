@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="vajasIconTitle vajasIconDesc">
+  <title id="vajasIconTitle">VAJAS Company Icon</title>
+  <desc id="vajasIconDesc">Rounded indigo emblem featuring an interlocking geometric V-ribbon and emerald verification node representing tamper-evident invoice financing.</desc>
+  <defs>
+    <linearGradient id="vajasBgGrad" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="vajasAccentGrad" x1="36" y1="36" x2="94" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#vajasBgGrad)"/>
+  <!-- Outer subtle inner highlight ring -->
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <!-- Left Ledger Pillar + V stroke -->
+  <path d="M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right Verified Check-V stroke -->
+  <path d="M94 36 L74 81" fill="none" stroke="url(#vajasAccentGrad)" stroke-width="11" stroke-linecap="round"/>
+  <!-- Tamper-evident chain node at vertex -->
+  <circle cx="64" cy="88" r="6" fill="#0f172a" stroke="#6ee7b7" stroke-width="3"/>
+  <!-- Top ledger block dots (subtle 3-node link motif, original geometric fintech mark) -->
+  <rect x="29" y="25" width="10" height="6" rx="3" fill="rgba(255,255,255,0.75)"/>
+  <rect x="89" y="25" width="10" height="6" rx="3" fill="#6ee7b7"/>
+</svg>

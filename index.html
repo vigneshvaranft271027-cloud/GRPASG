@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAJAS — Blockchain Invoice &amp; Receivable Financing</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M94 36 L74 81' fill='none' stroke='%236ee7b7' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='64' cy='88' r='6' fill='%230f172a' stroke='%236ee7b7' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #eef2f8;
+      --bg-card-tint: #f8fafd;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --btn-primary-bg: #4f46e5;
+      --btn-primary-hover: #4338ca;
+      --brand-soft: rgba(79, 70, 229, 0.1);
+      --brand-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+
+      --valid: #059669;
+      --btn-valid-bg: #047857;
+      --valid-bg: #ecfdf5;
+      --valid-border: #6ee7b7;
+      --valid-text: #065f46;
+
+      --broken: #dc2626;
+      --broken-bg: #fef2f2;
+      --broken-border: #fca5a5;
+      --broken-text: #991b1b;
+
+      --untrusted: #d97706;
+      --btn-amber-bg: #b45309;
+      --untrusted-bg: #fffbeb;
+      --untrusted-border: #fcd34d;
+      --untrusted-text: #92400e;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --bg-subtle: #1a2234;
+      --bg-card-tint: #151e30;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --border: #1e293b;
+      --border-strong: #334155;
+
+      --brand: #818cf8;
+      --brand-hover: #6366f1;
+      --btn-primary-bg: #4f46e5;
+      --btn-primary-hover: #4338ca;
+      --brand-soft: rgba(129, 140, 248, 0.14);
+      --brand-grad: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #3730a3 100%);
+
+      --valid: #34d399;
+      --btn-valid-bg: #047857;
+      --valid-bg: rgba(16, 185, 129, 0.14);
+      --valid-border: rgba(52, 211, 153, 0.45);
+      --valid-text: #6ee7b7;
+
+      --broken: #f87171;
+      --broken-bg: rgba(239, 68, 68, 0.14);
+      --broken-border: rgba(248, 113, 113, 0.5);
+      --broken-text: #fca5a5;
+
+      --untrusted: #fbbf24;
+      --btn-amber-bg: #b45309;
+      --untrusted-bg: rgba(245, 158, 11, 0.14);
+      --untrusted-border: rgba(251, 191, 36, 0.45);
+      --untrusted-text: #fde68a;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 15px;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Sticky Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      overflow: hidden;
+    }
+
+    .brand-mark svg, .hero-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .session-bar {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 6px 12px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .quick-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Inputs (all >= 44px touch target) */
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--brand);
+      background: var(--bg-subtle);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-hover);
+      border-color: var(--btn-primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-valid {
+      background: var(--btn-valid-bg);
+      border-color: var(--btn-valid-bg);
+      color: #ffffff;
+    }
+
+    .btn-valid:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    .btn-danger-outline {
+      border-color: var(--broken-border);
+      color: var(--broken-text);
+      background: var(--broken-bg);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      border-color: var(--broken);
+      background: var(--broken-bg);
+    }
+
+    .btn-amber {
+      background: var(--btn-amber-bg);
+      border-color: var(--btn-amber-bg);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    .btn-locked {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-soft);
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-valid {
+      background: var(--valid-bg);
+      color: var(--valid-text);
+      border-color: var(--valid-border);
+    }
+
+    .status-broken {
+      background: var(--broken-bg);
+      color: var(--broken-text);
+      border-color: var(--broken-border);
+    }
+
+    .status-untrusted {
+      background: var(--untrusted-bg);
+      color: var(--untrusted-text);
+      border-color: var(--untrusted-border);
+    }
+
+    .status-neutral {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    /* Container */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 12px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    /* 1. ABOUT HERO CARD */
+    .hero-card {
+      background: var(--brand-grad);
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .hero-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 2px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero-tagline {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #c7d2fe;
+    }
+
+    .sim-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e0e7ff;
+      white-space: nowrap;
+    }
+
+    .hero-problem {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.55;
+      max-width: 66ch;
+    }
+
+    .acronym-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .acronym-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .acronym-chip strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .acronym-chip span {
+      display: block;
+      font-size: 10px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .members-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .members-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a5b4fc;
+      margin-right: 4px;
+    }
+
+    .member-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .lifecycle-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .life-step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e0e7ff;
+    }
+
+    .life-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* LOGIN SCREEN */
+    .surface-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .login-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .demo-creds-box {
+      background: var(--bg-card-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .cred-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .cred-table th, .cred-table td {
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cred-table th {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .quick-role-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ACCESS MATRIX */
+    .matrix-table-wrap {
+      overflow-x: auto;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .matrix-table th, .matrix-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .matrix-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      background: var(--bg-card-tint);
+    }
+
+    .perm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .perm-yes {
+      background: var(--valid-bg);
+      color: var(--valid-text);
+      border-color: var(--valid-border);
+    }
+
+    .perm-no {
+      background: var(--bg-subtle);
+      color: var(--text-soft);
+      border-color: var(--border-strong);
+    }
+
+    .sim-disclaimer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-soft);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    /* BALANCES BENTO GRID */
+    .balances-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .balance-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .balance-card.active-party {
+      border: 2px solid var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .balance-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .party-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .balance-amount {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .balance-delta {
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
+    .delta-pos { color: var(--valid-text); font-weight: 600; }
+    .delta-neg { color: var(--untrusted-text); font-weight: 600; }
+
+    /* FORMS & INPUTS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 0.9fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-tint);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .rate-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rate-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rate-control input {
+      width: 86px;
+      min-height: 44px;
+    }
+
+    .rate-hint {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .form-role-note {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--broken-border);
+      background: var(--broken-bg);
+      color: var(--broken-text);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      animation: popIn 0.18s ease-out;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-banner.info {
+      border-color: var(--valid-border);
+      background: var(--valid-bg);
+      color: var(--valid-text);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DEMO TOOLS */
+    .demo-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .demo-tools-row .btn {
+      flex: 1 1 200px;
+    }
+
+    /* INVOICE SLIPS + WHO MUST AGREE */
+    .invoice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .invoice-slip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slip-header {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slip-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inv-number {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .inv-amount {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .slip-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tear-line {
+      position: relative;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .tear-line::before {
+      content: "";
+      width: 100%;
+      border-top: 2px dashed var(--border-strong);
+    }
+
+    .tear-notch-left, .tear-notch-right {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      top: 1px;
+    }
+
+    .tear-notch-left { left: -9px; }
+    .tear-notch-right { right: -9px; }
+
+    .slip-body {
+      padding: 12px 16px 16px;
+      background: var(--bg-card-tint);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slip-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .fact-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .fact-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .fact-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Who must agree strip */
+    .agree-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .agree-step {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .agree-step.done {
+      background: var(--valid-bg);
+      border-color: var(--valid-border);
+      color: var(--valid-text);
+    }
+
+    .agree-sig {
+      font-size: 10px;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slip-actions .btn {
+      flex: 1 1 140px;
+    }
+
+    .role-restriction-note {
+      font-size: 12px;
+      color: var(--text-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* REJECTED ATTEMPTS LOG */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--broken-bg);
+      border: 1px solid var(--broken-border);
+      color: var(--broken-text);
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .log-meta {
+      font-size: 11px;
+      opacity: 0.9;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* THE CHAIN */
+    .chain-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chain-banner.valid {
+      background: var(--valid-bg);
+      border-color: var(--valid-border);
+      color: var(--valid-text);
+    }
+
+    .chain-banner.broken {
+      background: var(--broken-bg);
+      border-color: var(--broken-border);
+      color: var(--broken-text);
+    }
+
+    .chain-list {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .chain-link-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .chain-link-connector::before {
+      content: "";
+      width: 2px;
+      height: 18px;
+      border-left: 2px dashed var(--border-strong);
+      margin-right: 4px;
+    }
+
+    .chain-link-connector.mismatch {
+      color: var(--broken-text);
+    }
+
+    .chain-link-connector.mismatch::before {
+      border-left-color: var(--broken);
+    }
+
+    .block-card {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-card.state-valid {
+      border-left: 5px solid var(--valid);
+    }
+
+    .block-card.state-broken {
+      border-color: var(--broken-border);
+      border-left: 5px solid var(--broken);
+      background: color-mix(in srgb, var(--broken-bg) 55%, var(--bg-elevated));
+    }
+
+    .block-card.state-untrusted {
+      border-color: var(--untrusted-border);
+      border-left: 5px solid var(--untrusted);
+      background: color-mix(in srgb, var(--untrusted-bg) 50%, var(--bg-elevated));
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .block-title {
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .block-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .hash-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .hash-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hash-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+    }
+
+    .hash-val {
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .hash-prefix {
+      color: var(--valid);
+      font-weight: 700;
+    }
+
+    .tamper-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .tamper-row input {
+      flex: 1 1 130px;
+      min-height: 44px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 680px) {
+      .login-grid, .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .agree-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lifecycle-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .slip-facts, .block-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slip-actions .btn {
+        flex: 1 1 100%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .balances-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .acronym-chip span {
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="VAJAS Logo">
+            <defs>
+              <linearGradient id="navLogoBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#312e81"/>
+                <stop offset="55%" stop-color="#4f46e5"/>
+                <stop offset="100%" stop-color="#4338ca"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#navLogoBg)"/>
+            <path d="M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M94 36 L74 81" fill="none" stroke="#6ee7b7" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="64" cy="88" r="6" fill="#0f172a" stroke="#6ee7b7" stroke-width="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">VAJAS</div>
+          <div class="brand-sub">Invoice &amp; Receivable Ledger</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="navChainStatus" class="status-pill status-valid">
+          <span class="status-dot"></span>
+          <span>Chain Valid</span>
+        </span>
+        <button id="themeToggleBtn" class="btn btn-sm" type="button" aria-label="Toggle light or dark theme">
+          Dark mode
+        </button>
+        <button id="resetDemoBtn" class="btn btn-sm" type="button">
+          Reset demo
+        </button>
+      </div>
+    </div>
+
+    <!-- Session Bar (visible when logged in) -->
+    <div id="sessionBar" class="session-bar hidden">
+      <div class="session-user">
+        <strong id="sessionPartyName">Sharma Textiles</strong>
+        <span id="sessionRoleBadge" class="status-pill status-neutral">Role: Seller</span>
+      </div>
+      <div class="quick-switch-wrap">
+        <label for="quickSwitchSelect" style="font-size:12px;color:var(--text-soft);font-weight:600;">Quick switch:</label>
+        <select id="quickSwitchSelect" class="input" style="width:auto;min-width:150px;" aria-label="Quick switch demo account">
+          <option value="">Switch role…</option>
+          <option value="seller">Seller (Sharma Textiles)</option>
+          <option value="buyer">Buyer (Metro Retail)</option>
+          <option value="lender_a">Lender A</option>
+          <option value="lender_b">Lender B</option>
+          <option value="auditor">Auditor (Read-Only)</option>
+        </select>
+        <button id="logoutBtn" class="btn btn-sm btn-danger-outline" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. ABOUT SECTION (always visible on first screen) -->
+    <section aria-labelledby="aboutHeading">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-brand-row">
+            <div class="hero-logo">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="VAJAS Brand Emblem">
+                <defs>
+                  <linearGradient id="heroLogoBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#3730a3"/>
+                    <stop offset="55%" stop-color="#4f46e5"/>
+                    <stop offset="100%" stop-color="#6366f1"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#heroLogoBg)"/>
+                <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+                <path d="M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M94 36 L74 81" fill="none" stroke="#6ee7b7" stroke-width="11" stroke-linecap="round"/>
+                <circle cx="64" cy="88" r="6" fill="#0f172a" stroke="#6ee7b7" stroke-width="3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="hero-eyebrow">Fintech Blockchain Prototype</div>
+              <h1 id="aboutHeading" class="hero-title">VAJAS</h1>
+              <p class="hero-tagline">Get paid today. Prove it forever.</p>
+            </div>
+          </div>
+          <span class="sim-badge">ECDSA P-256 + SHA-256 · Local Chain</span>
+        </div>
+
+        <p class="hero-problem">
+          Small suppliers wait 30–90 days for invoice payment while lenders face double-pledging fraud on paper or editable databases. VAJAS records every invoice milestone on a signed, hash-linked chain so the same invoice can never be financed twice.
+        </p>
+
+        <div class="acronym-strip" aria-label="VAJAS meaning">
+          <div class="acronym-chip"><strong>V</strong><span>Verified</span></div>
+          <div class="acronym-chip"><strong>A</strong><span>Accepted</span></div>
+          <div class="acronym-chip"><strong>J</strong><span>Just-in-time</span></div>
+          <div class="acronym-chip"><strong>A</strong><span>Advance</span></div>
+          <div class="acronym-chip"><strong>S</strong><span>Settlement</span></div>
+        </div>
+
+        <div class="members-row">
+          <span class="members-label">Group Members</span>
+          <span class="member-chip">Member 1</span>
+          <span class="member-chip">Member 2</span>
+          <span class="member-chip">Member 3</span>
+          <span class="member-chip">Member 4</span>
+          <span class="member-chip">Member 5</span>
+        </div>
+
+        <div class="lifecycle-bar" aria-label="Invoice lifecycle">
+          <div class="life-step"><span class="life-num">1</span><span>Issue</span></div>
+          <div class="life-step"><span class="life-num">2</span><span>Accept</span></div>
+          <div class="life-step"><span class="life-num">3</span><span>Finance</span></div>
+          <div class="life-step"><span class="life-num">4</span><span>Pay</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN SCREEN (shown before app workspace) -->
+    <section id="loginSection" aria-labelledby="loginHeading">
+      <div class="section-head">
+        <h2 id="loginHeading" class="section-title">Sign In to VAJAS</h2>
+        <span class="status-pill status-neutral">Role-Based Access &amp; ECDSA Signing</span>
+      </div>
+
+      <div class="surface-card">
+        <div class="login-grid">
+          <form id="loginForm" class="login-form" novalidate>
+            <div class="field">
+              <label for="loginUsername">Account ID</label>
+              <input id="loginUsername" class="input mono" type="text" placeholder="seller, buyer, lender_a, lender_b, or auditor" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" class="input" type="password" placeholder="Enter demo password" autocomplete="current-password" required />
+            </div>
+            <button id="loginSubmitBtn" class="btn btn-primary" type="submit">Log in</button>
+
+            <div id="loginAlert" class="alert-banner" role="alert" aria-live="polite">
+              <span id="loginAlertText"></span>
+            </div>
+
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-soft);margin-bottom:6px;">
+                Quick switch (pre-fills demo credentials &amp; signs in):
+              </div>
+              <div id="loginQuickButtons" class="quick-role-grid">
+                <button class="btn btn-sm" type="button" data-quick-login="seller">Seller</button>
+                <button class="btn btn-sm" type="button" data-quick-login="buyer">Buyer</button>
+                <button class="btn btn-sm" type="button" data-quick-login="lender_a">Lender A</button>
+                <button class="btn btn-sm" type="button" data-quick-login="lender_b">Lender B</button>
+                <button class="btn btn-sm" type="button" data-quick-login="auditor">Auditor</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="demo-creds-box">
+            <strong style="font-size:13px;">Demo credentials (for examiner)</strong>
+            <table class="cred-table">
+              <thead>
+                <tr>
+                  <th>Account ID</th>
+                  <th>Party / Role</th>
+                  <th>Password</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">seller</td><td>Sharma Textiles</td><td class="mono">seller123</td></tr>
+                <tr><td class="mono">buyer</td><td>Metro Retail</td><td class="mono">buyer123</td></tr>
+                <tr><td class="mono">lender_a</td><td>Lender A</td><td class="mono">lenderA123</td></tr>
+                <tr><td class="mono">lender_b</td><td>Lender B</td><td class="mono">lenderB123</td></tr>
+                <tr><td class="mono">auditor</td><td>Auditor (Read-only)</td><td class="mono">auditor123</td></tr>
+              </tbody>
+            </table>
+            <div style="font-size:11.5px;color:var(--text-soft);">
+              Passwords are checked against SHA-256 hashes. Keys are simulated in browser localStorage.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP WORKSPACE (visible after login) -->
+    <div id="appWorkspace" class="hidden" style="display:flex;flex-direction:column;gap:22px;">
+
+      <!-- 2. ACCESS MATRIX CARD -->
+      <section aria-labelledby="accessHeading">
+        <div class="section-head">
+          <h2 id="accessHeading" class="section-title">Access Matrix &amp; Checks and Balances</h2>
+          <span id="accessRolePill" class="status-pill status-neutral">Logged in as: —</span>
+        </div>
+
+        <div class="surface-card">
+          <div class="matrix-table-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Your Access (<span id="matrixRoleHeader">Role</span>)</th>
+                  <th>Permitted Role(s)</th>
+                </tr>
+              </thead>
+              <tbody id="accessMatrixBody"></tbody>
+            </table>
+          </div>
+          <div class="sim-disclaimer">
+            <strong>Simulation note:</strong> Anyone can switch demo accounts here because this is a single-browser prototype without a backend login server. In production, each party holds private credentials and hardware-backed signing keys. The ledger still enforces role permissions and ECDSA P-256 signatures on every block.
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BALANCES -->
+      <section aria-labelledby="balancesHeading">
+        <div class="section-head">
+          <h2 id="balancesHeading" class="section-title">Balances (Replayed from Chain)</h2>
+          <span id="balancesIntegrityNote" class="status-pill status-neutral">Total: ₹20,50,000</span>
+        </div>
+        <div id="balancesGrid" class="balances-grid"></div>
+      </section>
+
+      <!-- 4. INVOICES & DEMO TOOLS -->
+      <section aria-labelledby="invoicesHeading">
+        <div class="section-head">
+          <h2 id="invoicesHeading" class="section-title">Invoices, Signing &amp; Demo Tools</h2>
+          <span class="status-pill status-neutral">Seller: Sharma Textiles → Buyer: Metro Retail</span>
+        </div>
+
+        <div class="surface-card">
+          <div id="issueFormNote" class="form-role-note hidden"></div>
+          <form id="issueForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="invNoInput">Invoice no.</label>
+              <input id="invNoInput" class="input mono" type="text" value="INV-103" placeholder="INV-103" required />
+            </div>
+            <div class="field">
+              <label for="invAmountInput">Amount (₹)</label>
+              <input id="invAmountInput" class="input num" type="number" min="1000" step="1000" value="150000" required />
+            </div>
+            <div class="field">
+              <label for="invTermsSelect">Terms</label>
+              <select id="invTermsSelect" class="input">
+                <option value="30">30 days</option>
+                <option value="60" selected>60 days</option>
+                <option value="90">90 days</option>
+              </select>
+            </div>
+            <button id="issueBtn" class="btn btn-primary" type="submit">Issue Invoice</button>
+          </form>
+
+          <div class="rate-bar">
+            <div class="rate-control">
+              <label for="discountRateInput" class="rate-hint"><strong>Discount rate (% / year):</strong></label>
+              <input id="discountRateInput" class="input num" type="number" min="1" max="50" step="0.5" value="12" />
+            </div>
+            <span id="ratePreview" class="rate-hint num">Preview on ₹1,50,000 / 60d: ₹1,47,041 payout</span>
+          </div>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border-strong);">
+            <div style="font-size:12px;font-weight:700;color:var(--text-soft);margin-bottom:8px;">
+              Checks &amp; Balances Demo Tools (enforced inside ledger rules):
+            </div>
+            <div class="demo-tools-row">
+              <button id="forgeryAttemptBtn" class="btn btn-danger-outline hidden" type="button">
+                Forgery attempt (sign Accept as Seller)
+              </button>
+              <button id="wrongRoleAttemptBtn" class="btn btn-danger-outline" type="button">
+                Wrong role attempt
+              </button>
+            </div>
+          </div>
+
+          <!-- Feedback / Rejection Banner -->
+          <div id="actionAlert" class="alert-banner" role="alert" aria-live="polite">
+            <span id="actionAlertText"></span>
+            <button id="dismissAlertBtn" class="btn btn-sm" type="button" aria-label="Dismiss message">Dismiss</button>
+          </div>
+        </div>
+
+        <div id="invoiceList" class="invoice-list"></div>
+      </section>
+
+      <!-- 5. REJECTED ATTEMPTS LOG (off-chain) -->
+      <section aria-labelledby="rejectionsHeading">
+        <div class="section-head">
+          <h2 id="rejectionsHeading" class="section-title">Rejected-Attempts Log (Off-chain, Last 10)</h2>
+          <span id="rejectionCountPill" class="status-pill status-neutral">0 rejected</span>
+        </div>
+        <div id="rejectionLogContainer" class="surface-card"></div>
+      </section>
+
+      <!-- 6. THE CHAIN -->
+      <section aria-labelledby="chainHeading">
+        <div class="section-head">
+          <h2 id="chainHeading" class="section-title">The Chain (SHA-256 + ECDSA P-256 + PoW <span class="mono">00</span>)</h2>
+          <span id="blockCountPill" class="status-pill status-neutral">0 blocks</span>
+        </div>
+
+        <div id="chainBanner" class="chain-banner valid">
+          <div>
+            <strong id="chainBannerTitle">Chain valid: all hashes, links &amp; signatures match</strong>
+            <div id="chainBannerSub" style="font-size: 12.5px; opacity: 0.9;">
+              Every block passes SHA-256 PoW (00), prevHash linking, R8 role check, and ECDSA P-256 signature verification.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="runValidityCheckBtn" class="btn btn-sm" type="button">
+              Run validity check
+            </button>
+            <button id="remineAllBtn" class="btn btn-sm btn-amber" type="button" style="display: none;">
+              Re-mine broken chain
+            </button>
+          </div>
+        </div>
+
+        <div id="chainList" class="chain-list"></div>
+      </section>
+
+    </div>
+
+    <footer class="footer-note">
+      Simulation: the demo passwords and keys are stored in this browser. A real system would use separate devices, secure key storage and a shared network.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STORAGE KEYS & CONSTANTS
+      // =========================================================================
+      const CHAIN_STORAGE_KEY = 'vajas_chain_v2';
+      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v2'; // Simulation-only private/public JWKs
+      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v2';
+      const THEME_KEY = 'vajas_theme_v1';
+      const SESSION_KEY = 'vajas_session_v2';
+      const DIFFICULTY_PREFIX = '00';
+
+      const INITIAL_BALANCES = {
+        seller: 50000,
+        buyer: 1000000,
+        lender_a: 500000,
+        lender_b: 500000
+      };
+
+      const ACTING_PARTIES = [
+        { id: 'seller', name: 'Sharma Textiles', role: 'seller', roleLabel: 'Seller' },
+        { id: 'buyer', name: 'Metro Retail', role: 'buyer', roleLabel: 'Buyer' },
+        { id: 'lender_a', name: 'Lender A', role: 'lender', roleLabel: 'Lender' },
+        { id: 'lender_b', name: 'Lender B', role: 'lender', roleLabel: 'Lender' }
+      ];
+
+      // Demo accounts: passwords compared strictly by SHA-256 hex digest (not plain text).
+      const DEMO_ACCOUNTS = [
+        {
+          id: 'seller',
+          name: 'Sharma Textiles',
+          role: 'seller',
+          roleLabel: 'Seller',
+          demoPassword: 'seller123',
+          passwordHash: '2a76110d06bcc4fd437337b984131cfa82db9f792e3e2340acef9f3066b264e0'
+        },
+        {
+          id: 'buyer',
+          name: 'Metro Retail',
+          role: 'buyer',
+          roleLabel: 'Buyer',
+          demoPassword: 'buyer123',
+          passwordHash: 'e547bd13228250dfb4c7df1d1ebb78cfd9f2ada56ebb0c425d35829dd3ac4ae8'
+        },
+        {
+          id: 'lender_a',
+          name: 'Lender A',
+          role: 'lender',
+          roleLabel: 'Lender',
+          demoPassword: 'lenderA123',
+          passwordHash: '9bc3e5e3d0bc8fe353fb6cd7a7a24392af76e978b1d1b52c71687d3b9c50d90f'
+        },
+        {
+          id: 'lender_b',
+          name: 'Lender B',
+          role: 'lender',
+          roleLabel: 'Lender',
+          demoPassword: 'lenderB123',
+          passwordHash: '344a5d19c82f268da6a20ff48c0a51f960f1aab193ebcd53bc9594378a6795fc'
+        },
+        {
+          id: 'auditor',
+          name: 'External Auditor',
+          role: 'auditor',
+          roleLabel: 'Auditor (Read-only)',
+          demoPassword: 'auditor123',
+          passwordHash: '5b92db4dfb561dc69c949f34d36f5db0f8b30811be3a2949d85c5001279e9b1a'
+        }
+      ];
+
+      // =========================================================================
+      // PERMISSION TABLE (R8) & VERIFICATION ORDER
+      // Order checked for EVERY non-genesis block during write AND chain replay:
+      //   a) actorId exists in Genesis party registry
+      //   b) actor's registered role is permitted for action (ROLE_PERMISSIONS)
+      //   c) ECDSA P-256 signature verifies against actor's registered public key
+      // =========================================================================
+      const ROLE_PERMISSIONS = {
+        ISSUE:   { roles: ['seller'], label: 'Issue invoice',  reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
+        ACCEPT:  { roles: ['buyer'],  label: 'Accept invoice', reason: 'Only Buyer (Metro Retail) can accept an invoice' },
+        FINANCE: { roles: ['lender'], label: 'Finance invoice', reason: 'Only a Lender (Lender A or Lender B) can finance an invoice' },
+        SETTLE:  { roles: ['buyer'],  label: 'Pay invoice',    reason: 'Only Buyer (Metro Retail) can pay/settle an invoice' }
+      };
+
+      const ACCESS_MATRIX_ROWS = [
+        { key: 'ISSUE',   action: 'Issue invoice',           permitted: 'Seller',          roles: ['seller'] },
+        { key: 'ACCEPT',  action: 'Accept invoice',          permitted: 'Buyer',           roles: ['buyer'] },
+        { key: 'FINANCE', action: 'Finance invoice',         permitted: 'Lender (A or B)', roles: ['lender'] },
+        { key: 'SETTLE',  action: 'Pay invoice',             permitted: 'Buyer',           roles: ['buyer'] },
+        { key: 'VIEW',    action: 'View chain and balances', permitted: 'All roles',       roles: ['seller', 'buyer', 'lender', 'auditor'] },
+        { key: 'VERIFY',  action: 'Run validity check',      permitted: 'All roles',       roles: ['seller', 'buyer', 'lender', 'auditor'] }
+      ];
+
+      let chain = [];
+      let simKeys = {}; // { seller: { privateJwk, publicJwk, keyFingerprint }, ... }
+      let rejections = [];
+      let currentSession = null;
+      let isBusy = false;
+
+      // =========================================================================
+      // 1. CRYPTO HELPERS (SHA-256 + ECDSA P-256 via Web Crypto API)
+      // =========================================================================
+      function formatINR(value) {
+        const num = Number(value) || 0;
+        const sign = num < 0 ? '-' : '';
+        return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function computePayout(faceValue, annualRatePct, termsDays) {
+        const raw = faceValue * (1 - (annualRatePct / 100) * (termsDays / 365));
+        return Math.max(0, Math.round(raw));
+      }
+
+      function bytesToBase64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function base64UrlToBytes(b64u) {
+        const b64 = b64u.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64u.length + 3) % 4);
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function sha256(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(text);
+          const buf = await crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        throw new Error('Web Crypto API (crypto.subtle) is required for SHA-256 and ECDSA P-256.');
+      }
+
+      async function generatePartyKeyPairs() {
+        const keys = {};
+        for (const party of ACTING_PARTIES) {
+          const pair = await crypto.subtle.generateKey(
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            true,
+            ['sign', 'verify']
+          );
+          const privateJwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+          const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
+          const fp = (await sha256(JSON.stringify({ x: publicJwk.x, y: publicJwk.y, crv: publicJwk.crv }))).slice(0, 12);
+          keys[party.id] = { privateJwk, publicJwk, keyFingerprint: fp };
+        }
+        return keys;
+      }
+
+      // Canonical string signed by the acting party's ECDSA P-256 private key
+      function canonicalActionPayload(b) {
+        return JSON.stringify({
+          action: b.action,
+          invoiceNo: b.invoiceNo,
+          actorId: b.actorId,
+          amount: Number(b.amount),
+          terms: Number(b.terms),
+          rate: Number(b.rate || 0),
+          fingerprint: b.fingerprint,
+          timestamp: b.timestamp,
+          prevHash: b.prevHash
+        });
+      }
+
+      // Canonical block payload hashed by PoW (includes Genesis registry and non-genesis signature)
+      function canonicalBlockPayload(b) {
+        return JSON.stringify({
+          index: b.index,
+          prevHash: b.prevHash,
+          timestamp: b.timestamp,
+          action: b.action,
+          invoiceNo: b.invoiceNo,
+          actorId: b.actorId,
+          actor: b.actor,
+          amount: Number(b.amount),
+          terms: Number(b.terms),
+          rate: Number(b.rate || 0),
+          fingerprint: b.fingerprint,
+          registry: b.index === 0 ? (b.registry || []) : undefined,
+          signature: b.index === 0 ? undefined : (b.signature || ''),
+          nonce: Number(b.nonce)
+        });
+      }
+
+      async function signActionPayload(blockFields, privateJwk) {
+        const key = await crypto.subtle.importKey(
+          'jwk',
+          privateJwk,
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          false,
+          ['sign']
+        );
+        const msg = new TextEncoder().encode(canonicalActionPayload(blockFields));
+        const sigBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, msg);
+        return bytesToBase64Url(new Uint8Array(sigBuf));
+      }
+
+      async function verifyActionSignature(blockFields, publicJwk, signatureB64u) {
+        try {
+          if (!signatureB64u || !publicJwk) return false;
+          const key = await crypto.subtle.importKey(
+            'jwk',
+            publicJwk,
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            false,
+            ['verify']
+          );
+          const msg = new TextEncoder().encode(canonicalActionPayload(blockFields));
+          const sigBytes = base64UrlToBytes(signatureB64u);
+          return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sigBytes, msg);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function computeBlockHash(b) {
+        return sha256(canonicalBlockPayload(b));
+      }
+
+      async function mineBlock(blockTemplate) {
+        const t0 = performance.now();
+        let nonce = 0;
+        const candidate = { ...blockTemplate, nonce: 0 };
+        while (true) {
+          candidate.nonce = nonce;
+          const h = await computeBlockHash(candidate);
+          if (h.startsWith(DIFFICULTY_PREFIX)) {
+            candidate.hash = h;
+            candidate.mineMs = Math.max(1, Math.round(performance.now() - t0));
+            return candidate;
+          }
+          nonce += 1;
+        }
+      }
+
+      // =========================================================================
+      // 2. SESSION & AUTH (sessionStorage + SHA-256 password check)
+      // =========================================================================
+      function loadSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          const account = DEMO_ACCOUNTS.find((a) => a.id === parsed.id);
+          return account ? { id: account.id, name: account.name, role: account.role, roleLabel: account.roleLabel } : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveSession(session) {
+        currentSession = session;
+        if (session) {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        } else {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      }
+
+      async function authenticate(username, password) {
+        const cleanId = (username || '').trim().toLowerCase();
+        const account = DEMO_ACCOUNTS.find((a) => a.id === cleanId);
+        if (!account) {
+          return { ok: false, error: 'Unknown account ID. Use seller, buyer, lender_a, lender_b, or auditor.' };
+        }
+        const pwdHash = await sha256(password || '');
+        if (pwdHash !== account.passwordHash) {
+          return { ok: false, error: `Invalid password for ${account.name}. Check the Demo credentials table.` };
+        }
+        return {
+          ok: true,
+          session: { id: account.id, name: account.name, role: account.role, roleLabel: account.roleLabel }
+        };
+      }
+
+      // =========================================================================
+      // 3. LEDGER RULES (APPLY & VALIDATE: R1–R8 + ECDSA P-256 VERIFICATION)
+      // =========================================================================
+      function getGenesisRegistry(blocks) {
+        if (!blocks || !blocks.length || !Array.isArray(blocks[0].registry)) return [];
+        return blocks[0].registry;
+      }
+
+      function recordRejection(attemptedAction, reason, actorOverride) {
+        const entry = {
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          role: actorOverride || (currentSession ? `${currentSession.name} (${currentSession.roleLabel})` : 'Anonymous'),
+          action: attemptedAction,
+          reason
+        };
+        rejections = [entry, ...rejections].slice(0, 10);
+        try {
+          localStorage.setItem(REJECTIONS_STORAGE_KEY, JSON.stringify(rejections));
+        } catch (e) {}
+      }
+
+      // Verify a single non-genesis block's actor, role permission (R8), and ECDSA signature
+      async function verifyBlockAuthAndSignature(block, registry) {
+        // (a) Actor exists in Genesis party registry
+        const party = registry.find((p) => p.id === block.actorId);
+        if (!party) {
+          return {
+            ok: false,
+            code: 'UNKNOWN_ACTOR',
+            reason: `Rejected: actor "${block.actorId || 'unknown'}" does not exist in the genesis party registry.`
+          };
+        }
+
+        // (b) Actor's role is permitted to perform this action type (Rule R8)
+        const rule = ROLE_PERMISSIONS[block.action];
+        if (!rule || !rule.roles.includes(party.role)) {
+          return {
+            ok: false,
+            code: 'ROLE_FORBIDDEN',
+            reason: `Rejected (R8): ${party.name} (${party.role}) is not permitted to perform ${block.action}. ${rule ? rule.reason : ''}`
+          };
+        }
+
+        // (c) ECDSA P-256 signature is valid against actor's registered public key
+        const sigValid = await verifyActionSignature(block, party.publicKey, block.signature);
+        if (!sigValid) {
+          return {
+            ok: false,
+            code: 'BAD_SIGNATURE',
+            reason: `Rejected: signature does not match ${party.name}'s public key (data altered or forged signature).`
+          };
+        }
+
+        return { ok: true, party };
+      }
+
+      // Validate the entire chain: hashes, PoW, prevHash links, AND actor/role/signature for every block
+      async function validateChain(blocks) {
+        const results = [];
+        let firstBrokenIndex = -1;
+        const registry = getGenesisRegistry(blocks);
+
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i];
+          const recomputedHash = await computeBlockHash(b);
+          const hashMatches = recomputedHash === b.hash;
+          const powValid = recomputedHash.startsWith(DIFFICULTY_PREFIX);
+          const expectedPrev = i === 0 ? '0'.repeat(64) : blocks[i - 1].hash;
+          const prevMatches = b.prevHash === expectedPrev;
+
+          let authCheck = { ok: true, code: null, reason: '' };
+          if (i === 0) {
+            if (!Array.isArray(b.registry) || b.registry.length < 4) {
+              authCheck = { ok: false, code: 'BAD_REGISTRY', reason: 'Genesis block is missing the 4-party public key registry.' };
+            }
+          } else {
+            authCheck = await verifyBlockAuthAndSignature(b, registry);
+          }
+
+          let state = 'valid';
+          let reason = '';
+          let signatureBrokenAfterRemine = false;
+
+          if (!hashMatches || !powValid || !prevMatches || !authCheck.ok) {
+            state = 'broken';
+            if (firstBrokenIndex === -1) firstBrokenIndex = i;
+            const reasons = [];
+            if (!hashMatches) reasons.push('stored hash does not match block data');
+            if (!powValid) reasons.push('hash does not start with 00');
+            if (!prevMatches) reasons.push('previous hash mismatch');
+            if (!authCheck.ok) {
+              reasons.push(authCheck.reason);
+              if (hashMatches && powValid && prevMatches && authCheck.code === 'BAD_SIGNATURE') {
+                signatureBrokenAfterRemine = true;
+              }
+            }
+            reason = reasons.join('; ');
+          } else if (firstBrokenIndex !== -1) {
+            state = 'untrusted';
+            reason = `follows broken Block ${firstBrokenIndex}`;
+          }
+
+          results.push({
+            index: i,
+            state,
+            reason,
+            recomputedHash,
+            hashMatches,
+            powValid,
+            prevMatches,
+            sigValid: authCheck.ok,
+            signatureBrokenAfterRemine
+          });
+        }
+
+        return {
+          isValid: firstBrokenIndex === -1,
+          firstBrokenIndex,
+          blocks: results
+        };
+      }
+
+      // Replay balances and invoice states solely from the chain
+      function replayLedger(blocks) {
+        const balances = { ...INITIAL_BALANCES };
+        const invoices = {};
+
+        for (const b of blocks) {
+          const amt = Number(b.amount) || 0;
+          const key = (b.invoiceNo || '').toUpperCase();
+          const shortSig = b.signature ? b.signature.slice(0, 10) + '…' : '';
+
+          if (b.action === 'ISSUE') {
+            invoices[key] = {
+              invoiceNo: b.invoiceNo,
+              seller: 'Sharma Textiles',
+              buyer: 'Metro Retail',
+              faceValue: amt,
+              terms: Number(b.terms),
+              status: 'ISSUED',
+              holderId: 'seller',
+              holderName: 'Sharma Textiles',
+              financedById: null,
+              financedByName: null,
+              payoutAmount: null,
+              discountRate: null,
+              lenderGain: null,
+              fingerprint: b.fingerprint,
+              issuedSig: shortSig,
+              acceptedSig: null,
+              financedSig: null,
+              paidSig: null
+            };
+          } else if (b.action === 'ACCEPT' && invoices[key]) {
+            invoices[key].status = 'ACCEPTED';
+            invoices[key].acceptedSig = shortSig;
+          } else if (b.action === 'FINANCE' && invoices[key]) {
+            const inv = invoices[key];
+            const lenderId = b.actorId === 'lender_b' ? 'lender_b' : 'lender_a';
+            const lenderName = lenderId === 'lender_b' ? 'Lender B' : 'Lender A';
+            balances[lenderId] -= amt;
+            balances.seller += amt;
+
+            inv.status = 'FINANCED';
+            inv.holderId = lenderId;
+            inv.holderName = lenderName;
+            inv.financedById = lenderId;
+            inv.financedByName = lenderName;
+            inv.payoutAmount = amt;
+            inv.discountRate = Number(b.rate || 12);
+            inv.lenderGain = inv.faceValue - amt;
+            inv.financedSig = shortSig;
+          } else if (b.action === 'SETTLE' && invoices[key]) {
+            const inv = invoices[key];
+            const receiverId = inv.holderId || 'seller';
+            balances.buyer -= amt;
+            balances[receiverId] += amt;
+            inv.status = 'SETTLED';
+            inv.paidSig = shortSig;
+          }
+        }
+
+        return {
+          balances,
+          invoices: Object.values(invoices).reverse()
+        };
+      }
+
+      // Core ledger rule engine: enforces R7, registry/role/signature (a-c), and business rules R1–R6
+      async function proposeSignedAction({ action, invoiceNo, claimedActorId, signingPrivateJwk, amount, terms, rate = 0, fingerprint }) {
+        const registry = getGenesisRegistry(chain);
+        const validation = await validateChain(chain);
+
+        // R7: No new blocks while chain is broken
+        if (!validation.isValid) {
+          const msg = `Rejected (R7): Chain is broken at Block ${validation.firstBrokenIndex}. Re-mine or Reset demo before adding new blocks.`;
+          recordRejection(`${action} ${invoiceNo || ''}`.trim(), msg);
+          return { ok: false, reason: msg };
+        }
+
+        const prev = chain[chain.length - 1];
+        const timestamp = new Date().toISOString();
+        const actorEntry = registry.find((p) => p.id === claimedActorId);
+
+        const candidateFields = {
+          index: chain.length,
+          prevHash: prev.hash,
+          timestamp,
+          action,
+          invoiceNo,
+          actorId: claimedActorId,
+          actor: actorEntry ? actorEntry.name : claimedActorId,
+          keyFingerprint: actorEntry ? actorEntry.keyFingerprint : 'unknown',
+          amount: Number(amount),
+          terms: Number(terms),
+          rate: Number(rate),
+          fingerprint
+        };
+
+        // Sign with provided private key (note: forgery attempt passes wrong key on purpose!)
+        candidateFields.signature = signingPrivateJwk
+          ? await signActionPayload(candidateFields, signingPrivateJwk)
+          : '';
+
+        // Enforce (a) registry, (b) role permission R8, (c) ECDSA signature INSIDE ledger rules
+        const authResult = await verifyBlockAuthAndSignature(candidateFields, registry);
+        if (!authResult.ok) {
+          recordRejection(`${action} ${invoiceNo || ''}`.trim(), authResult.reason);
+          return { ok: false, reason: authResult.reason };
+        }
+
+        // Enforce invoice state machine rules R1–R6
+        const { balances, invoices } = replayLedger(chain);
+        const existing = invoices.find((inv) => inv.invoiceNo.toUpperCase() === invoiceNo.toUpperCase());
+
+        if (action === 'ISSUE') {
+          if (existing) {
+            const msg = `Rejected (R1): Invoice number ${invoiceNo} already exists on the chain.`;
+            recordRejection(`ISSUE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+        } else if (action === 'ACCEPT') {
+          if (!existing || existing.status !== 'ISSUED') {
+            const msg = `Rejected: ${invoiceNo} is not awaiting acceptance.`;
+            recordRejection(`ACCEPT ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+        } else if (action === 'FINANCE') {
+          if (!existing) {
+            const msg = `Rejected: Invoice ${invoiceNo} not found.`;
+            recordRejection(`FINANCE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+          if (existing.status === 'SETTLED') {
+            const msg = `Rejected (R6): ${invoiceNo} is already settled and closed.`;
+            recordRejection(`FINANCE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+          if (existing.status === 'FINANCED') {
+            const msg = `Rejected (R3): Double financing blocked — ${invoiceNo} was already financed by ${existing.financedByName}.`;
+            recordRejection(`FINANCE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+          if (existing.status !== 'ACCEPTED') {
+            const msg = `Rejected (R2): ${invoiceNo} has not been accepted by Metro Retail yet.`;
+            recordRejection(`FINANCE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+          if (Number(amount) > balances[claimedActorId]) {
+            const msg = `Rejected (R4): ${actorEntry.name} has ${formatINR(balances[claimedActorId])}, less than required ${formatINR(amount)}.`;
+            recordRejection(`FINANCE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+        } else if (action === 'SETTLE') {
+          if (!existing) {
+            const msg = `Rejected: Invoice ${invoiceNo} not found.`;
+            recordRejection(`SETTLE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+          if (existing.status === 'SETTLED') {
+            const msg = `Rejected (R6): ${invoiceNo} is already settled and closed.`;
+            recordRejection(`SETTLE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+          if (Number(amount) > balances.buyer) {
+            const msg = `Rejected (R4): Metro Retail's balance (${formatINR(balances.buyer)}) is below ${formatINR(amount)}.`;
+            recordRejection(`SETTLE ${invoiceNo}`, msg);
+            return { ok: false, reason: msg };
+          }
+        }
+
+        // All ledger rules & signatures passed -> Mine block
+        const minedBlock = await mineBlock(candidateFields);
+        chain.push(minedBlock);
+        saveAllState();
+        return { ok: true, block: minedBlock };
+      }
+
+      // Create fresh Genesis (with public key registry) + INV-101 demo blocks signed by real keys
+      async function createStartingState(keys) {
+        const registry = ACTING_PARTIES.map((p) => ({
+          id: p.id,
+          name: p.name,
+          role: p.role,
+          keyFingerprint: keys[p.id].keyFingerprint,
+          publicKey: keys[p.id].publicJwk
+        }));
+
+        const blocks = [];
+        const b0 = await mineBlock({
+          index: 0,
+          prevHash: '0'.repeat(64),
+          timestamp: '2026-12-15T09:00:00Z',
+          action: 'GENESIS',
+          invoiceNo: 'GENESIS',
+          actorId: 'network',
+          actor: 'VAJAS Network',
+          keyFingerprint: 'genesis-reg',
+          amount: 0,
+          terms: 0,
+          rate: 0,
+          fingerprint: 'vajas-genesis-v2',
+          registry
+        });
+        blocks.push(b0);
+
+        const fp101 = (await sha256('INV-101|Sharma Textiles|Metro Retail|200000|60')).slice(0, 16);
+
+        const issueTemplate = {
+          index: 1,
+          prevHash: b0.hash,
+          timestamp: '2026-12-15T09:05:00Z',
+          action: 'ISSUE',
+          invoiceNo: 'INV-101',
+          actorId: 'seller',
+          actor: 'Sharma Textiles',
+          keyFingerprint: keys.seller.keyFingerprint,
+          amount: 200000,
+          terms: 60,
+          rate: 0,
+          fingerprint: fp101
+        };
+        issueTemplate.signature = await signActionPayload(issueTemplate, keys.seller.privateJwk);
+        const b1 = await mineBlock(issueTemplate);
+        blocks.push(b1);
+
+        const acceptTemplate = {
+          index: 2,
+          prevHash: b1.hash,
+          timestamp: '2026-12-15T09:10:00Z',
+          action: 'ACCEPT',
+          invoiceNo: 'INV-101',
+          actorId: 'buyer',
+          actor: 'Metro Retail',
+          keyFingerprint: keys.buyer.keyFingerprint,
+          amount: 200000,
+          terms: 60,
+          rate: 0,
+          fingerprint: fp101
+        };
+        acceptTemplate.signature = await signActionPayload(acceptTemplate, keys.buyer.privateJwk);
+        const b2 = await mineBlock(acceptTemplate);
+        blocks.push(b2);
+
+        const payout101 = computePayout(200000, 12, 60); // 196055
+        const financeTemplate = {
+          index: 3,
+          prevHash: b2.hash,
+          timestamp: '2026-12-15T09:15:00Z',
+          action: 'FINANCE',
+          invoiceNo: 'INV-101',
+          actorId: 'lender_a',
+          actor: 'Lender A',
+          keyFingerprint: keys.lender_a.keyFingerprint,
+          amount: payout101,
+          terms: 60,
+          rate: 12,
+          fingerprint: fp101
+        };
+        financeTemplate.signature = await signActionPayload(financeTemplate, keys.lender_a.privateJwk);
+        const b3 = await mineBlock(financeTemplate);
+        blocks.push(b3);
+
+        return blocks;
+      }
+
+      function saveAllState() {
+        try {
+          localStorage.setItem(CHAIN_STORAGE_KEY, JSON.stringify(chain));
+          localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify(simKeys));
+          localStorage.setItem(REJECTIONS_STORAGE_KEY, JSON.stringify(rejections));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 4. UI RENDERING & EVENT HANDLERS
+      // =========================================================================
+      function showAlert(msg, isInfo = false) {
+        const box = document.getElementById('actionAlert');
+        const txt = document.getElementById('actionAlertText');
+        txt.textContent = msg;
+        box.classList.toggle('info', isInfo);
+        box.classList.add('visible');
+      }
+
+      function hideAlert() {
+        document.getElementById('actionAlert').classList.remove('visible');
+      }
+
+      function showLoginError(msg) {
+        const box = document.getElementById('loginAlert');
+        document.getElementById('loginAlertText').textContent = msg;
+        box.classList.add('visible');
+      }
+
+      function hideLoginError() {
+        document.getElementById('loginAlert').classList.remove('visible');
+      }
+
+      function renderAuthView() {
+        const loginSection = document.getElementById('loginSection');
+        const workspace = document.getElementById('appWorkspace');
+        const sessionBar = document.getElementById('sessionBar');
+
+        if (!currentSession) {
+          loginSection.classList.remove('hidden');
+          workspace.classList.add('hidden');
+          sessionBar.classList.add('hidden');
+          return false;
+        }
+
+        loginSection.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        sessionBar.classList.remove('hidden');
+
+        document.getElementById('sessionPartyName').textContent = currentSession.name;
+        document.getElementById('sessionRoleBadge').textContent = `Role: ${currentSession.roleLabel}`;
+        document.getElementById('quickSwitchSelect').value = currentSession.id;
+        return true;
+      }
+
+      function renderAccessMatrix() {
+        const role = currentSession.role;
+        document.getElementById('accessRolePill').textContent = `Logged in as: ${currentSession.name} (${currentSession.roleLabel})`;
+        document.getElementById('matrixRoleHeader').textContent = currentSession.roleLabel;
+
+        const tbody = document.getElementById('accessMatrixBody');
+        tbody.innerHTML = ACCESS_MATRIX_ROWS.map((row) => {
+          const allowed = row.roles.includes(role);
+          const badge = allowed
+            ? `<span class="perm-badge perm-yes">✓ Allowed</span>`
+            : `<span class="perm-badge perm-no">✕ Blocked (${escapeHtml(row.permitted)} only)</span>`;
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(row.action)}</strong></td>
+              <td>${badge}</td>
+              <td>${escapeHtml(row.permitted)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderBalances(balances, isValid) {
+        const grid = document.getElementById('balancesGrid');
+        const note = document.getElementById('balancesIntegrityNote');
+        const total = Object.values(balances).reduce((a, b) => a + b, 0);
+
+        note.textContent = isValid
+          ? `Verified · Total: ${formatINR(total)}`
+          : `Untrusted chain · Total: ${formatINR(total)}`;
+        note.className = `status-pill ${isValid ? 'status-valid' : 'status-broken'}`;
+
+        grid.innerHTML = ACTING_PARTIES.map((p) => {
+          const current = balances[p.id];
+          const delta = current - INITIAL_BALANCES[p.id];
+          const deltaText = delta === 0
+            ? 'No net change'
+            : `${delta > 0 ? '+' : ''}${formatINR(delta)} vs start`;
+          const deltaClass = delta > 0 ? 'delta-pos' : delta < 0 ? 'delta-neg' : '';
+          const isMe = currentSession && currentSession.id === p.id;
+          const fp = simKeys[p.id] ? simKeys[p.id].keyFingerprint : '—';
+
+          return `
+            <article class="balance-card ${isMe ? 'active-party' : ''}">
+              <div class="balance-top">
+                <span class="party-name">${escapeHtml(p.name)}</span>
+                <span class="role-tag">${isMe ? 'You · ' + escapeHtml(p.roleLabel) : escapeHtml(p.roleLabel)}</span>
+              </div>
+              <div class="balance-amount num">${formatINR(current)}</div>
+              <div class="balance-delta num ${deltaClass}">${escapeHtml(deltaText)} · <span class="mono">pk:${escapeHtml(fp)}</span></div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderRoleControls() {
+        const isSeller = currentSession.role === 'seller';
+        const issueBtn = document.getElementById('issueBtn');
+        const issueNote = document.getElementById('issueFormNote');
+        const forgeryBtn = document.getElementById('forgeryAttemptBtn');
+        const wrongRoleBtn = document.getElementById('wrongRoleAttemptBtn');
+
+        ['invNoInput', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
+          document.getElementById(id).disabled = !isSeller;
+        });
+
+        if (isSeller) {
+          issueBtn.disabled = false;
+          issueBtn.className = 'btn btn-primary';
+          issueBtn.textContent = 'Issue Invoice (Sign as Seller)';
+          issueNote.classList.add('hidden');
+          forgeryBtn.classList.remove('hidden');
+        } else {
+          issueBtn.disabled = true;
+          issueBtn.className = 'btn btn-locked';
+          issueBtn.textContent = 'Seller only';
+          issueNote.textContent = `Blocked for ${currentSession.roleLabel}: Only Seller (Sharma Textiles) can issue invoices.`;
+          issueNote.classList.remove('hidden');
+          forgeryBtn.classList.add('hidden');
+        }
+
+        const wrongActionLabel = currentSession.role === 'seller'
+          ? 'try Finance as Seller'
+          : currentSession.role === 'buyer'
+            ? 'try Issue as Buyer'
+            : currentSession.role === 'lender'
+              ? 'try Accept as Lender'
+              : 'try Issue as Auditor';
+        wrongRoleBtn.textContent = `Wrong role attempt (${wrongActionLabel})`;
+      }
+
+      function renderInvoices(invoices) {
+        const list = document.getElementById('invoiceList');
+        if (invoices.length === 0) {
+          list.innerHTML = `<div class="surface-card" style="text-align:center;color:var(--text-soft);">No invoices on chain yet.</div>`;
+          return;
+        }
+
+        const role = currentSession.role;
+        const userId = currentSession.id;
+
+        list.innerHTML = invoices.map((inv) => {
+          let pillClass = 'status-neutral';
+          let statusLabel = 'Issued (Awaiting Buyer)';
+          if (inv.status === 'ACCEPTED') {
+            pillClass = 'status-untrusted';
+            statusLabel = 'Accepted · Ready to Finance';
+          } else if (inv.status === 'FINANCED') {
+            pillClass = 'status-valid';
+            statusLabel = `Financed by ${inv.financedByName}`;
+          } else if (inv.status === 'SETTLED') {
+            pillClass = 'status-neutral';
+            statusLabel = `Settled · Paid to ${inv.holderName}`;
+          }
+
+          const rateVal = Number(document.getElementById('discountRateInput').value || 12);
+          const payoutText = inv.payoutAmount !== null
+            ? `Seller received ${formatINR(inv.payoutAmount)} now (${inv.discountRate}% p.a.)`
+            : `Est. advance at ${rateVal}%: ${formatINR(computePayout(inv.faceValue, rateVal, inv.terms))}`;
+
+          // Build ONLY the logged-in party's own action buttons + explicit reason note for hidden roles
+          let actionsHtml = '';
+          let restrictionNote = '';
+
+          if (role === 'buyer') {
+            const canAccept = inv.status === 'ISSUED';
+            const canPay = inv.status !== 'SETTLED';
+            actionsHtml = `
+              ${canAccept
+                ? `<button class="btn btn-primary" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">Accept as Metro Retail</button>`
+                : `<button class="btn btn-locked" type="button" disabled>Accepted (${inv.status === 'ISSUED' ? 'pending' : 'already accepted'})</button>`}
+              <button class="btn ${canPay ? 'btn-valid' : 'btn-locked'}" type="button" data-action="settle" data-inv="${escapeHtml(inv.invoiceNo)}">
+                ${canPay ? `Pay ${formatINR(inv.faceValue)} to ${escapeHtml(inv.holderName)}` : 'Settled (Closed — R6)'}
+              </button>
+            `;
+            restrictionNote = 'Buyer actions shown (Accept & Pay). Issue belongs to Seller; Finance belongs to Lenders.';
+          } else if (role === 'lender') {
+            const lenderLabel = userId === 'lender_b' ? 'Lender B' : 'Lender A';
+            actionsHtml = `
+              <button class="btn btn-primary" type="button" data-action="finance" data-inv="${escapeHtml(inv.invoiceNo)}">
+                Finance as ${escapeHtml(lenderLabel)}
+              </button>
+            `;
+            restrictionNote = `Lender actions shown (${lenderLabel}). Issue belongs to Seller; Accept & Pay belong to Buyer.`;
+          } else if (role === 'seller') {
+            restrictionNote = 'Seller view: you can issue new invoices above. Accept & Pay are Buyer-only; Finance is Lender-only.';
+          } else {
+            restrictionNote = 'Auditor view (read-only): no transaction buttons available. Use "Run validity check" below.';
+          }
+
+          return `
+            <article class="invoice-slip">
+              <div class="slip-header">
+                <div class="slip-top-row">
+                  <span class="inv-number mono">${escapeHtml(inv.invoiceNo)}</span>
+                  <span class="inv-amount num">${formatINR(inv.faceValue)}</span>
+                </div>
+                <div class="slip-meta">
+                  <span>${escapeHtml(inv.seller)} → ${escapeHtml(inv.buyer)} · ${inv.terms}d terms</span>
+                  <span class="status-pill ${pillClass}">
+                    <span class="status-dot"></span>
+                    <span>${escapeHtml(statusLabel)}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="tear-line" aria-hidden="true">
+                <span class="tear-notch-left"></span>
+                <span class="tear-notch-right"></span>
+              </div>
+
+              <div class="slip-body">
+                <div class="slip-facts">
+                  <div class="fact-box">
+                    <span class="fact-label">Cash &amp; Yield</span>
+                    <span class="fact-val num">${escapeHtml(payoutText)}</span>
+                  </div>
+                  <div class="fact-box">
+                    <span class="fact-label">Current Holder (R5)</span>
+                    <span class="fact-val">${escapeHtml(inv.holderName)}${inv.lenderGain !== null ? ` (+${formatINR(inv.lenderGain)} yield)` : ''}</span>
+                  </div>
+                </div>
+
+                <!-- Who must agree strip -->
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-soft);margin-bottom:6px;">
+                    Who must agree (signed milestones):
+                  </div>
+                  <div class="agree-strip">
+                    <div class="agree-step ${inv.issuedSig ? 'done' : ''}">
+                      <strong>${inv.issuedSig ? '✓' : '○'} 1. Issued</strong>
+                      <span>Seller</span>
+                      <span class="agree-sig mono">${inv.issuedSig ? 'sig:' + escapeHtml(inv.issuedSig) : 'Pending'}</span>
+                    </div>
+                    <div class="agree-step ${inv.acceptedSig ? 'done' : ''}">
+                      <strong>${inv.acceptedSig ? '✓' : '○'} 2. Accepted</strong>
+                      <span>Buyer</span>
+                      <span class="agree-sig mono">${inv.acceptedSig ? 'sig:' + escapeHtml(inv.acceptedSig) : 'Pending'}</span>
+                    </div>
+                    <div class="agree-step ${inv.financedSig ? 'done' : ''}">
+                      <strong>${inv.financedSig ? '✓' : '○'} 3. Financed</strong>
+                      <span>${escapeHtml(inv.financedByName || 'Lender')}</span>
+                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : 'Optional'}</span>
+                    </div>
+                    <div class="agree-step ${inv.paidSig ? 'done' : ''}">
+                      <strong>${inv.paidSig ? '✓' : '○'} 4. Paid</strong>
+                      <span>Buyer</span>
+                      <span class="agree-sig mono">${inv.paidSig ? 'sig:' + escapeHtml(inv.paidSig) : 'Pending'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                ${actionsHtml ? `<div class="slip-actions">${actionsHtml}</div>` : ''}
+                <div class="role-restriction-note">${escapeHtml(restrictionNote)}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderRejections() {
+        const container = document.getElementById('rejectionLogContainer');
+        const pill = document.getElementById('rejectionCountPill');
+        pill.textContent = `${rejections.length} rejected`;
+
+        if (rejections.length === 0) {
+          container.innerHTML = `<div style="font-size:13px;color:var(--text-soft);">No rejected attempts yet. Try Forgery attempt, Wrong role attempt, or Double financing to see the ledger refuse invalid actions.</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="log-list">${rejections.map((r) => `
+          <div class="log-item">
+            <div class="log-meta">
+              <strong>${escapeHtml(r.role)} · ${escapeHtml(r.action)}</strong>
+              <span class="mono">${escapeHtml(r.time)}</span>
+            </div>
+            <div>${escapeHtml(r.reason)}</div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      function highlightHash(h) {
+        if (!h) return '';
+        const clean = escapeHtml(h);
+        if (clean.startsWith(DIFFICULTY_PREFIX)) {
+          return `<span class="hash-prefix">${clean.slice(0, 2)}</span>${clean.slice(2)}`;
+        }
+        return clean;
+      }
+
+      function renderChain(validation) {
+        const list = document.getElementById('chainList');
+        const navPill = document.getElementById('navChainStatus');
+        const countPill = document.getElementById('blockCountPill');
+        const banner = document.getElementById('chainBanner');
+        const bannerTitle = document.getElementById('chainBannerTitle');
+        const bannerSub = document.getElementById('chainBannerSub');
+        const remineAllBtn = document.getElementById('remineAllBtn');
+
+        countPill.textContent = `${chain.length} block${chain.length === 1 ? '' : 's'}`;
+
+        if (validation.isValid) {
+          navPill.className = 'status-pill status-valid';
+          navPill.innerHTML = `<span class="status-dot"></span><span>Chain Valid</span>`;
+          banner.className = 'chain-banner valid';
+          bannerTitle.textContent = 'Chain valid: all hashes, links & signatures match';
+          bannerSub.textContent = 'Every block passes SHA-256 PoW (00), prevHash linking, R8 role check, and ECDSA P-256 signature verification.';
+          remineAllBtn.style.display = 'none';
+        } else {
+          navPill.className = 'status-pill status-broken';
+          navPill.innerHTML = `<span class="status-dot"></span><span>Chain Broken</span>`;
+          banner.className = 'chain-banner broken';
+          bannerTitle.textContent = `Chain broken at Block ${validation.firstBrokenIndex}`;
+          const brokenBlockVal = validation.blocks[validation.firstBrokenIndex];
+          bannerSub.textContent = brokenBlockVal && brokenBlockVal.signatureBrokenAfterRemine
+            ? 'Hashes were re-mined, but the ECDSA P-256 signature is still invalid for the altered fields—re-mining fixes hashes, never forged signatures!'
+            : 'Tampering broke the hash link or signature. Downstream blocks are marked Untrusted (Rule R7 blocks new transactions).';
+          remineAllBtn.style.display = 'inline-flex';
+          remineAllBtn.dataset.start = String(validation.firstBrokenIndex);
+        }
+
+        list.innerHTML = chain.map((b, idx) => {
+          const v = validation.blocks[idx];
+          const stateClass = `state-${v.state}`;
+          const pillClass = v.state === 'valid' ? 'status-valid' : v.state === 'broken' ? 'status-broken' : 'status-untrusted';
+          const pillLabel = v.state === 'valid' ? 'Valid' : v.state === 'broken' ? 'Broken' : 'Untrusted';
+
+          const connectorHtml = idx > 0
+            ? `<div class="chain-link-connector ${v.prevMatches ? '' : 'mismatch'}">
+                 <span>${v.prevMatches ? 'prev hash matches Block ' + (idx - 1) : 'prev hash MISMATCH with Block ' + (idx - 1)}</span>
+               </div>`
+            : '';
+
+          const registryHtml = idx === 0 && Array.isArray(b.registry)
+            ? `<div class="hash-row">
+                 <span class="hash-label">Genesis Party Registry (ECDSA P-256 Public Keys)</span>
+                 <span class="hash-val">${b.registry.map((r) => `${escapeHtml(r.name)} (${escapeHtml(r.id)}, pk:${escapeHtml(r.keyFingerprint)})`).join(' · ')}</span>
+               </div>`
+            : '';
+
+          const sigHtml = idx > 0
+            ? `<div class="hash-row">
+                 <span class="hash-label">ECDSA P-256 Signature (${v.sigValid ? 'Verified' : 'INVALID'})</span>
+                 <span class="hash-val">${b.signature ? escapeHtml(b.signature.slice(0, 24)) + '…' + escapeHtml(b.signature.slice(-10)) : 'None'} · Signer key pk:${escapeHtml(b.keyFingerprint || '—')}</span>
+               </div>`
+            : '';
+
+          const tamperControls = idx > 0
+            ? `<div class="tamper-row">
+                 <input id="tamperInput-${idx}" class="input num" type="number" value="${Number(b.amount)}" aria-label="Tamper amount for block ${idx}" />
+                 <button class="btn btn-danger-outline" type="button" data-action="tamper" data-idx="${idx}">Change amount</button>
+                 ${v.state !== 'valid' ? `<button class="btn btn-amber" type="button" data-action="remine" data-idx="${idx}">Re-mine from #${idx}</button>` : ''}
+               </div>`
+            : '';
+
+          return `
+            ${connectorHtml}
+            <article class="block-card ${stateClass}">
+              <div class="block-head">
+                <div class="block-title">
+                  <span>Block ${b.index}</span>
+                  <span class="action-tag mono">${escapeHtml(b.action)} ${b.invoiceNo !== 'GENESIS' ? escapeHtml(b.invoiceNo) : ''}</span>
+                </div>
+                <span class="status-pill ${pillClass}">
+                  <span class="status-dot"></span>
+                  <span>${pillLabel}</span>
+                </span>
+              </div>
+
+              ${v.reason ? `<div style="font-size:12px;font-weight:700;color:var(--${v.state === 'broken' ? 'broken' : 'untrusted'}-text);">Reason: ${escapeHtml(v.reason)}</div>` : ''}
+
+              <div class="block-meta-grid">
+                <div><strong>Actor:</strong> ${escapeHtml(b.actor)} <span class="mono" style="font-size:11px;">(${escapeHtml(b.actorId || 'network')})</span></div>
+                <div class="num"><strong>Amount:</strong> ${b.index === 0 ? '—' : formatINR(b.amount)}</div>
+                <div><strong>Terms / Rate:</strong> ${b.terms ? `${b.terms}d` : '—'}${b.rate ? ` · ${b.rate}% p.a.` : ''}</div>
+                <div class="mono"><strong>Nonce:</strong> ${b.nonce}${b.mineMs ? ` (${b.mineMs} ms)` : ''}</div>
+              </div>
+
+              <div class="hash-box mono">
+                <div class="hash-row">
+                  <span class="hash-label">Prev Hash</span>
+                  <span class="hash-val">${escapeHtml(b.prevHash)}</span>
+                </div>
+                <div class="hash-row">
+                  <span class="hash-label">Stored Hash</span>
+                  <span class="hash-val">${highlightHash(b.hash)}</span>
+                </div>
+                ${!v.hashMatches ? `
+                <div class="hash-row">
+                  <span class="hash-label" style="color:var(--broken-text);">Recomputed Hash (Mismatch)</span>
+                  <span class="hash-val" style="color:var(--broken-text);">${escapeHtml(v.recomputedHash)}</span>
+                </div>` : ''}
+                ${registryHtml}
+                ${sigHtml}
+                <div class="hash-row">
+                  <span class="hash-label">Invoice Fingerprint · Timestamp</span>
+                  <span class="hash-val">${escapeHtml(b.fingerprint)} · ${escapeHtml(b.timestamp)}</span>
+                </div>
+              </div>
+
+              ${tamperControls}
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function renderAll() {
+        const validation = await validateChain(chain);
+        const navPill = document.getElementById('navChainStatus');
+        if (validation.isValid) {
+          navPill.className = 'status-pill status-valid';
+          navPill.innerHTML = `<span class="status-dot"></span><span>Chain Valid</span>`;
+        } else {
+          navPill.className = 'status-pill status-broken';
+          navPill.innerHTML = `<span class="status-dot"></span><span>Chain Broken</span>`;
+        }
+
+        if (!renderAuthView()) return;
+
+        const { balances, invoices } = replayLedger(chain);
+        renderAccessMatrix();
+        renderBalances(balances, validation.isValid);
+        renderRoleControls();
+        renderInvoices(invoices);
+        renderRejections();
+        renderChain(validation);
+      }
+
+      function updateRatePreview() {
+        const rate = Number(document.getElementById('discountRateInput').value) || 0;
+        const sampleAmt = Number(document.getElementById('invAmountInput').value) || 150000;
+        const sampleTerms = Number(document.getElementById('invTermsSelect').value) || 60;
+        const payout = computePayout(sampleAmt, rate, sampleTerms);
+        document.getElementById('ratePreview').textContent =
+          `Preview on ${formatINR(sampleAmt)} / ${sampleTerms}d: ${formatINR(payout)} payout`;
+      }
+
+      // =========================================================================
+      // ACTION HANDLERS
+      // =========================================================================
+      async function handleIssue(e) {
+        e.preventDefault();
+        if (isBusy) return;
+        hideAlert();
+
+        if (!currentSession || currentSession.role !== 'seller') {
+          const msg = `Rejected (R8): Only Seller (Sharma Textiles) can issue invoices.`;
+          recordRejection('ISSUE', msg);
+          await renderAll();
+          showAlert(msg);
+          return;
+        }
+
+        const rawNo = document.getElementById('invNoInput').value.trim().toUpperCase();
+        const amount = Math.round(Number(document.getElementById('invAmountInput').value));
+        const terms = Number(document.getElementById('invTermsSelect').value);
+
+        if (!rawNo) {
+          showAlert('Please enter an invoice number (e.g. INV-103).');
+          return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showAlert('Please enter a valid invoice amount greater than ₹0.');
+          return;
+        }
+
+        isBusy = true;
+        try {
+          const fp = (await sha256(`${rawNo}|Sharma Textiles|Metro Retail|${amount}|${terms}|${Date.now()}`)).slice(0, 16);
+          const res = await proposeSignedAction({
+            action: 'ISSUE',
+            invoiceNo: rawNo,
+            claimedActorId: 'seller',
+            signingPrivateJwk: simKeys.seller.privateJwk,
+            amount,
+            terms,
+            fingerprint: fp
+          });
+          await renderAll();
+          if (res.ok) {
+            const match = rawNo.match(/^(.*?)(\d+)$/);
+            if (match) {
+              document.getElementById('invNoInput').value = match[1] + (Number(match[2]) + 1);
+            }
+            showAlert(`Signed & mined: ${rawNo} issued by Sharma Textiles for ${formatINR(amount)}.`, true);
+          } else {
+            showAlert(res.reason);
+          }
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleAccept(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'ACCEPT',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            amount: inv.faceValue,
+            terms: inv.terms,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(res.ok ? `Signed & mined: Metro Retail accepted ${inv.invoiceNo}.` : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleFinance(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        const rate = Number(document.getElementById('discountRateInput').value);
+        if (!Number.isFinite(rate) || rate < 0 || rate > 99) {
+          showAlert('Please enter a valid annual discount rate (e.g. 12%).');
+          return;
+        }
+        const payout = computePayout(inv.faceValue, rate, inv.terms);
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'FINANCE',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            amount: payout,
+            terms: inv.terms,
+            rate,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(res.ok ? `Signed & mined: ${currentSession.name} financed ${inv.invoiceNo} for ${formatINR(payout)}.` : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleSettle(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'SETTLE',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            amount: inv.faceValue,
+            terms: inv.terms,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(res.ok ? `Signed & mined: Metro Retail paid ${formatINR(inv.faceValue)} to ${inv.holderName}.` : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      // Demo Tool 1: Forgery Attempt (Seller only) -> claims actorId='buyer', signs with seller's private key
+      async function handleForgeryAttempt() {
+        if (isBusy || !currentSession || currentSession.role !== 'seller') return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const target = invoices.find((i) => i.status === 'ISSUED') || invoices[0];
+        if (!target) {
+          showAlert('Issue an invoice first to test forgery on it.');
+          return;
+        }
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'ACCEPT',
+            invoiceNo: target.invoiceNo,
+            claimedActorId: 'buyer', // Impersonating Metro Retail
+            signingPrivateJwk: simKeys.seller.privateJwk, // Signed with Seller's key!
+            amount: target.faceValue,
+            terms: target.terms,
+            fingerprint: target.fingerprint
+          });
+          await renderAll();
+          showAlert(res.reason, false);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      // Demo Tool 2: Wrong Role Attempt -> tries forbidden action signed with current party's own key
+      async function handleWrongRoleAttempt() {
+        if (isBusy || !currentSession) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const target = invoices[0] || { invoiceNo: 'INV-101', faceValue: 200000, terms: 60, fingerprint: 'demo' };
+
+        const wrongAction = currentSession.role === 'seller'
+          ? 'FINANCE'
+          : currentSession.role === 'buyer'
+            ? 'ISSUE'
+            : currentSession.role === 'lender'
+              ? 'ACCEPT'
+              : 'ISSUE';
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: wrongAction,
+            invoiceNo: wrongAction === 'ISSUE' ? 'INV-BAD' : target.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            amount: target.faceValue,
+            terms: target.terms,
+            fingerprint: target.fingerprint
+          });
+          await renderAll();
+          showAlert(res.reason, false);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleTamper(blockIndex) {
+        hideAlert();
+        const input = document.getElementById(`tamperInput-${blockIndex}`);
+        if (!input) return;
+        const newAmt = Math.round(Number(input.value));
+        if (!Number.isFinite(newAmt) || newAmt < 0) {
+          showAlert('Enter a valid numeric amount to test tampering.');
+          return;
+        }
+        chain[blockIndex].amount = newAmt;
+        saveAllState();
+        await renderAll();
+        showAlert(`Tampered Block ${blockIndex} amount to ${formatINR(newAmt)} without re-mining. Hash and signature are now broken!`);
+      }
+
+      // Re-mine ONLY re-hashes blocks; NEVER re-signs them!
+      async function handleRemineFrom(startIndex) {
+        if (isBusy) return;
+        isBusy = true;
+        hideAlert();
+        try {
+          let remineCount = 0;
+          for (let i = startIndex; i < chain.length; i++) {
+            const expectedPrev = i === 0 ? '0'.repeat(64) : chain[i - 1].hash;
+            chain[i] = await mineBlock({
+              ...chain[i],
+              prevHash: expectedPrev
+            });
+            remineCount += 1;
+          }
+          saveAllState();
+          await renderAll();
+
+          const validation = await validateChain(chain);
+          if (validation.isValid) {
+            showAlert(`Re-mined ${remineCount} block(s): hashes & signatures match.`, true);
+          } else {
+            showAlert(`Re-mined ${remineCount} block(s) so SHA-256 hashes match the edited data, BUT Block ${validation.firstBrokenIndex} stays INVALID because re-mining cannot forge the original ECDSA P-256 signature!`);
+          }
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      // =========================================================================
+      // THEME & EVENT BINDINGS
+      // =========================================================================
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+      }
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideLoginError();
+        const u = document.getElementById('loginUsername').value;
+        const p = document.getElementById('loginPassword').value;
+        const res = await authenticate(u, p);
+        if (!res.ok) {
+          showLoginError(res.error);
+          return;
+        }
+        saveSession(res.session);
+        document.getElementById('loginPassword').value = '';
+        hideAlert();
+        await renderAll();
+      });
+
+      // Quick switch buttons on Login screen (pre-fill & log in)
+      document.getElementById('loginQuickButtons').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-quick-login]');
+        if (!btn) return;
+        hideLoginError();
+        const acct = DEMO_ACCOUNTS.find((a) => a.id === btn.dataset.quickLogin);
+        if (!acct) return;
+        document.getElementById('loginUsername').value = acct.id;
+        document.getElementById('loginPassword').value = acct.demoPassword;
+        const res = await authenticate(acct.id, acct.demoPassword);
+        if (res.ok) {
+          saveSession(res.session);
+          document.getElementById('loginPassword').value = '';
+          hideAlert();
+          await renderAll();
+        }
+      });
+
+      // Quick switch dropdown in Topbar (2-tap switch during live demo)
+      document.getElementById('quickSwitchSelect').addEventListener('change', async (e) => {
+        const targetId = e.target.value;
+        if (!targetId) return;
+        const acct = DEMO_ACCOUNTS.find((a) => a.id === targetId);
+        if (!acct) return;
+        const res = await authenticate(acct.id, acct.demoPassword);
+        if (res.ok) {
+          saveSession(res.session);
+          hideAlert();
+          await renderAll();
+          showAlert(`Switched active session to ${acct.name} (${acct.roleLabel}).`, true);
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        saveSession(null);
+        hideAlert();
+        hideLoginError();
+        await renderAll();
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', async () => {
+        if (isBusy) return;
+        isBusy = true;
+        try {
+          hideAlert();
+          simKeys = await generatePartyKeyPairs();
+          chain = await createStartingState(simKeys);
+          rejections = [];
+          saveAllState();
+          document.getElementById('invNoInput').value = 'INV-103';
+          document.getElementById('invAmountInput').value = '150000';
+          document.getElementById('invTermsSelect').value = '60';
+          document.getElementById('discountRateInput').value = '12';
+          updateRatePreview();
+          await renderAll();
+          if (currentSession) {
+            showAlert('Demo reset: new ECDSA P-256 keys, Genesis registry, balances, and INV-101 restored.', true);
+          }
+        } finally {
+          isBusy = false;
+        }
+      });
+
+      document.getElementById('issueForm').addEventListener('submit', handleIssue);
+      document.getElementById('forgeryAttemptBtn').addEventListener('click', handleForgeryAttempt);
+      document.getElementById('wrongRoleAttemptBtn').addEventListener('click', handleWrongRoleAttempt);
+      document.getElementById('dismissAlertBtn').addEventListener('click', hideAlert);
+
+      ['discountRateInput', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateRatePreview);
+        document.getElementById(id).addEventListener('change', updateRatePreview);
+      });
+
+      document.getElementById('invoiceList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const invNo = btn.dataset.inv;
+        if (action === 'accept') await handleAccept(invNo);
+        else if (action === 'finance') await handleFinance(invNo);
+        else if (action === 'settle') await handleSettle(invNo);
+      });
+
+      document.getElementById('chainList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const idx = Number(btn.dataset.idx);
+        if (action === 'tamper') await handleTamper(idx);
+        else if (action === 'remine') await handleRemineFrom(idx);
+      });
+
+      document.getElementById('remineAllBtn').addEventListener('click', async (e) => {
+        const start = Number(e.currentTarget.dataset.start || 0);
+        await handleRemineFrom(start);
+      });
+
+      document.getElementById('runValidityCheckBtn').addEventListener('click', async () => {
+        const validation = await validateChain(chain);
+        await renderAll();
+        if (validation.isValid) {
+          showAlert(`Validity check passed: all ${chain.length} blocks verified (SHA-256 PoW 00, prevHash links, R8 role rules, and ECDSA P-256 signatures).`, true);
+        } else {
+          showAlert(`Validity check failed at Block ${validation.firstBrokenIndex}: ${validation.blocks[validation.firstBrokenIndex].reason}`);
+        }
+      });
+
+      // =========================================================================
+      // BOOTSTRAP
+      // =========================================================================
+      async function boot() {
+        initTheme();
+        updateRatePreview();
+        currentSession = loadSession();
+
+        if (!window.crypto || !window.crypto.subtle) {
+          showLoginError('This browser context does not expose Web Crypto (crypto.subtle). Open via HTTPS, localhost, or modern Chrome/Edge file://.');
+          return;
+        }
+
+        try {
+          const rawKeys = localStorage.getItem(KEYS_STORAGE_KEY);
+          const rawChain = localStorage.getItem(CHAIN_STORAGE_KEY);
+          const rawRej = localStorage.getItem(REJECTIONS_STORAGE_KEY);
+          if (rawKeys && rawChain) {
+            const parsedKeys = JSON.parse(rawKeys);
+            const parsedChain = JSON.parse(rawChain);
+            if (parsedKeys && parsedKeys.seller && Array.isArray(parsedChain) && parsedChain.length > 0) {
+              simKeys = parsedKeys;
+              chain = parsedChain;
+            }
+          }
+          if (rawRej) {
+            const parsedRej = JSON.parse(rawRej);
+            if (Array.isArray(parsedRej)) rejections = parsedRej;
+          }
+        } catch (e) {
+          chain = [];
+          simKeys = {};
+        }
+
+        if (chain.length === 0 || !simKeys.seller) {
+          simKeys = await generatePartyKeyPairs();
+          chain = await createStartingState(simKeys);
+          rejections = [];
+          saveAllState();
+        }
+
+        await renderAll();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
