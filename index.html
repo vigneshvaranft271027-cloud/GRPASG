@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VAJAS — Blockchain Invoice &amp; Receivable Financing</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M94 36 L74 81' fill='none' stroke='%236ee7b7' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='64' cy='88' r='6' fill='%230f172a' stroke='%236ee7b7' stroke-width='3'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="./qrcode.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -103,7 +101,7 @@
 
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -112,7 +110,7 @@
     }
 
     .mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .num {
@@ -130,12 +128,12 @@
       z-index: 40;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 8px 12px;
       display: flex;
@@ -192,7 +190,7 @@
     }
 
     .session-bar {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 6px 12px 10px;
       border-top: 1px solid var(--border);
@@ -206,7 +204,7 @@
     .session-user {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       font-size: 13px;
     }
@@ -219,12 +217,12 @@
     }
 
     /* Buttons & Inputs (all >= 44px touch target) */
-    button, input, select {
+    button, input, select, textarea {
       font-family: inherit;
       font-size: 14px;
     }
 
-    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
       outline: 2px solid var(--brand);
       outline-offset: 2px;
     }
@@ -365,7 +363,7 @@
 
     /* Container */
     .container {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 16px 12px 56px;
       display: flex;
@@ -557,7 +555,7 @@
       flex-shrink: 0;
     }
 
-    /* LOGIN SCREEN */
+    /* CARDS & TABLES */
     .surface-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -568,7 +566,7 @@
 
     .login-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 14px;
     }
 
@@ -593,17 +591,18 @@
     .cred-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     .cred-table th, .cred-table td {
       text-align: left;
       padding: 6px 6px;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
 
     .cred-table th {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-soft);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -615,7 +614,6 @@
       gap: 6px;
     }
 
-    /* ACCESS MATRIX */
     .matrix-table-wrap {
       overflow-x: auto;
     }
@@ -704,15 +702,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .party-name {
       font-weight: 700;
       font-size: 14px;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .role-tag {
@@ -742,10 +738,46 @@
     .delta-pos { color: var(--valid-text); font-weight: 600; }
     .delta-neg { color: var(--untrusted-text); font-weight: 600; }
 
+    /* KYC PANEL */
+    .kyc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kyc-card {
+      background: var(--bg-card-tint);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .kyc-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .kyc-notice {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--untrusted-bg);
+      color: var(--untrusted-text);
+      border: 1px solid var(--untrusted-border);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
     /* FORMS & INPUTS */
     .form-grid {
       display: grid;
-      grid-template-columns: 1.1fr 1.1fr 0.9fr auto;
+      grid-template-columns: 1fr 1fr 1fr 0.85fr auto;
       gap: 10px;
       align-items: end;
     }
@@ -763,7 +795,7 @@
       color: var(--text-muted);
     }
 
-    .input {
+    .input, textarea.input {
       width: 100%;
       min-height: 44px;
       padding: 9px 12px;
@@ -774,15 +806,18 @@
       font-weight: 500;
     }
 
+    textarea.input {
+      min-height: 92px;
+      resize: vertical;
+    }
+
     .rate-bar {
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px dashed var(--border-strong);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .rate-control {
@@ -793,8 +828,33 @@
     }
 
     .rate-control input {
-      width: 86px;
+      width: 90px;
       min-height: 44px;
+    }
+
+    .rate-breakdown {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .rate-chip {
+      background: var(--bg-card-tint);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .rate-chip span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-soft);
+    }
+
+    .rate-chip strong {
+      font-size: 13px;
+      color: var(--text);
     }
 
     .rate-hint {
@@ -1011,6 +1071,18 @@
       flex: 1 1 140px;
     }
 
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .doc-actions .btn {
+      flex: 1 1 150px;
+    }
+
     .role-restriction-note {
       font-size: 12px;
       color: var(--text-soft);
@@ -1018,6 +1090,72 @@
       border-radius: 8px;
       background: var(--bg-elevated);
       border: 1px dashed var(--border-strong);
+    }
+
+    /* PASSPORT & VERIFY PANEL */
+    .passport-card {
+      border: 2px solid var(--brand);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .passport-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px;
+      max-width: 100%;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      max-width: 200px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .verify-result-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card-tint);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .verify-result-box.authentic {
+      background: var(--valid-bg);
+      border-color: var(--valid-border);
+      color: var(--valid-text);
+    }
+
+    .verify-result-box.altered {
+      background: var(--broken-bg);
+      border-color: var(--broken-border);
+      color: var(--broken-text);
+    }
+
+    .verify-result-box.partial {
+      background: var(--untrusted-bg);
+      border-color: var(--untrusted-border);
+      color: var(--untrusted-text);
     }
 
     /* REJECTED ATTEMPTS LOG */
@@ -1117,9 +1255,7 @@
       gap: 10px;
     }
 
-    .block-card.state-valid {
-      border-left: 5px solid var(--valid);
-    }
+    .block-card.state-valid { border-left: 5px solid var(--valid); }
 
     .block-card.state-broken {
       border-color: var(--broken-border);
@@ -1227,9 +1363,83 @@
       line-height: 1.5;
     }
 
-    @media (max-width: 680px) {
-      .login-grid, .form-grid {
+    /* PRINT DOCUMENT STYLESHEET (Feature 4) */
+    #printDocumentContainer {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+      }
+
+      #appHeader, #mainContainer {
+        display: none !important;
+      }
+
+      #printDocumentContainer {
+        display: block !important;
+        max-width: 100%;
+      }
+
+      .print-doc-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .print-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 8px;
+      }
+
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+        margin-top: 6px;
+      }
+
+      .print-table th, .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 4px 6px;
+        text-align: left;
+        vertical-align: top;
+        word-break: break-all;
+      }
+
+      .print-qr svg {
+        width: 125px;
+        height: 125px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .login-grid, .form-grid, .kyc-grid, .passport-layout {
         grid-template-columns: 1fr;
+      }
+
+      .rate-breakdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .agree-strip {
@@ -1240,11 +1450,11 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .slip-facts, .block-meta-grid {
+      .slip-facts, .block-meta-grid, .kyc-fields-grid {
         grid-template-columns: 1fr;
       }
 
-      .slip-actions .btn {
+      .slip-actions .btn, .doc-actions .btn {
         flex: 1 1 100%;
       }
     }
@@ -1262,7 +1472,7 @@
 </head>
 <body>
   <!-- Sticky Top Bar -->
-  <header class="topbar">
+  <header id="appHeader" class="topbar">
     <div class="topbar-inner">
       <div class="brand-lockup">
         <div class="brand-mark">
@@ -1291,6 +1501,7 @@
           <span class="status-dot"></span>
           <span>Chain Valid</span>
         </span>
+        <button id="openVerifyBtn" class="btn btn-sm" type="button">Verify passport</button>
         <button id="themeToggleBtn" class="btn btn-sm" type="button" aria-label="Toggle light or dark theme">
           Dark mode
         </button>
@@ -1305,15 +1516,19 @@
       <div class="session-user">
         <strong id="sessionPartyName">Sharma Textiles</strong>
         <span id="sessionRoleBadge" class="status-pill status-neutral">Role: Seller</span>
+        <span id="sessionKycBadge" class="status-pill status-valid">KYC: Verified</span>
       </div>
       <div class="quick-switch-wrap">
         <label for="quickSwitchSelect" style="font-size:12px;color:var(--text-soft);font-weight:600;">Quick switch:</label>
-        <select id="quickSwitchSelect" class="input" style="width:auto;min-width:150px;" aria-label="Quick switch demo account">
+        <select id="quickSwitchSelect" class="input" style="width:auto;min-width:165px;" aria-label="Quick switch demo account">
           <option value="">Switch role…</option>
           <option value="seller">Seller (Sharma Textiles)</option>
-          <option value="buyer">Buyer (Metro Retail)</option>
+          <option value="buyer">Buyer A (Metro Retail)</option>
+          <option value="buyer_b">Buyer B (Urban Mart)</option>
+          <option value="buyer_c">Buyer C (QuickBazaar)</option>
           <option value="lender_a">Lender A</option>
           <option value="lender_b">Lender B</option>
+          <option value="kyc_officer">Compliance Officer</option>
           <option value="auditor">Auditor (Read-Only)</option>
         </select>
         <button id="logoutBtn" class="btn btn-sm btn-danger-outline" type="button">Log out</button>
@@ -1321,7 +1536,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="mainContainer" class="container">
     <!-- 1. ABOUT SECTION (always visible on first screen) -->
     <section aria-labelledby="aboutHeading">
       <div class="hero-card">
@@ -1349,11 +1564,11 @@
               <p class="hero-tagline">Get paid today. Prove it forever.</p>
             </div>
           </div>
-          <span class="sim-badge">ECDSA P-256 + SHA-256 · Local Chain</span>
+          <span class="sim-badge">ECDSA P-256 + SHA-256 · KYC + QR Passport</span>
         </div>
 
         <p class="hero-problem">
-          Small suppliers wait 30–90 days for invoice payment while lenders face double-pledging fraud on paper or editable databases. VAJAS records every invoice milestone on a signed, hash-linked chain so the same invoice can never be financed twice.
+          Small suppliers wait 30–90 days for invoice payment while lenders face double-pledging fraud on paper or editable databases. VAJAS records every KYC approval and invoice milestone on a signed, hash-linked chain so the same invoice can never be financed twice.
         </p>
 
         <div class="acronym-strip" aria-label="VAJAS meaning">
@@ -1382,7 +1597,26 @@
       </div>
     </section>
 
-    <!-- LOGIN SCREEN (shown before app workspace) -->
+    <!-- VERIFY A PASSPORT VIEW (accessible from #verify= URL or Verify button, logged-in or logged-out) -->
+    <section id="verifySection" class="hidden" aria-labelledby="verifyHeading">
+      <div class="section-head">
+        <h2 id="verifyHeading" class="section-title">Verify Invoice Passport (QR / JSON)</h2>
+        <button id="closeVerifyBtn" class="btn btn-sm" type="button">Close verify view</button>
+      </div>
+      <div class="surface-card">
+        <div class="field">
+          <label for="verifyPasteInput">Paste a Passport URL (<span class="mono">#verify=...</span>), base64url payload, or Signed Invoice JSON</label>
+          <textarea id="verifyPasteInput" class="input mono" placeholder="Paste #verify=... link, payload string, or downloaded JSON here"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button id="runVerifyInputBtn" class="btn btn-primary" type="button">Verify passport payload</button>
+          <button id="clearVerifyBtn" class="btn" type="button">Clear</button>
+        </div>
+        <div id="verifyResultContainer"></div>
+      </div>
+    </section>
+
+    <!-- LOGIN SCREEN -->
     <section id="loginSection" aria-labelledby="loginHeading">
       <div class="section-head">
         <h2 id="loginHeading" class="section-title">Sign In to VAJAS</h2>
@@ -1394,7 +1628,7 @@
           <form id="loginForm" class="login-form" novalidate>
             <div class="field">
               <label for="loginUsername">Account ID</label>
-              <input id="loginUsername" class="input mono" type="text" placeholder="seller, buyer, lender_a, lender_b, or auditor" autocomplete="username" required />
+              <input id="loginUsername" class="input mono" type="text" placeholder="seller, buyer, buyer_b, buyer_c, lender_a, lender_b, kyc_officer, auditor" autocomplete="username" required />
             </div>
             <div class="field">
               <label for="loginPassword">Password</label>
@@ -1412,9 +1646,12 @@
               </div>
               <div id="loginQuickButtons" class="quick-role-grid">
                 <button class="btn btn-sm" type="button" data-quick-login="seller">Seller</button>
-                <button class="btn btn-sm" type="button" data-quick-login="buyer">Buyer</button>
+                <button class="btn btn-sm" type="button" data-quick-login="buyer">Metro (A)</button>
+                <button class="btn btn-sm" type="button" data-quick-login="buyer_b">Urban (B)</button>
+                <button class="btn btn-sm" type="button" data-quick-login="buyer_c">QuickBazaar (C)</button>
                 <button class="btn btn-sm" type="button" data-quick-login="lender_a">Lender A</button>
                 <button class="btn btn-sm" type="button" data-quick-login="lender_b">Lender B</button>
+                <button class="btn btn-sm" type="button" data-quick-login="kyc_officer">KYC Officer</button>
                 <button class="btn btn-sm" type="button" data-quick-login="auditor">Auditor</button>
               </div>
             </div>
@@ -1431,15 +1668,18 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td class="mono">seller</td><td>Sharma Textiles</td><td class="mono">seller123</td></tr>
-                <tr><td class="mono">buyer</td><td>Metro Retail</td><td class="mono">buyer123</td></tr>
+                <tr><td class="mono">seller</td><td>Sharma Textiles (Seller)</td><td class="mono">seller123</td></tr>
+                <tr><td class="mono">buyer</td><td>Metro Retail (Buyer · A)</td><td class="mono">buyer123</td></tr>
+                <tr><td class="mono">buyer_b</td><td>Urban Mart (Buyer · B)</td><td class="mono">urban123</td></tr>
+                <tr><td class="mono">buyer_c</td><td>QuickBazaar (Buyer · C)</td><td class="mono">quick123</td></tr>
                 <tr><td class="mono">lender_a</td><td>Lender A</td><td class="mono">lenderA123</td></tr>
                 <tr><td class="mono">lender_b</td><td>Lender B</td><td class="mono">lenderB123</td></tr>
+                <tr><td class="mono">kyc_officer</td><td>Compliance Officer</td><td class="mono">kyc123</td></tr>
                 <tr><td class="mono">auditor</td><td>Auditor (Read-only)</td><td class="mono">auditor123</td></tr>
               </tbody>
             </table>
             <div style="font-size:11.5px;color:var(--text-soft);">
-              Passwords are checked against SHA-256 hashes. Keys are simulated in browser localStorage.
+              Passwords checked against SHA-256 hashes. Keys and mock KYC records are stored in this browser.
             </div>
           </div>
         </div>
@@ -1470,7 +1710,7 @@
             </table>
           </div>
           <div class="sim-disclaimer">
-            <strong>Simulation note:</strong> Anyone can switch demo accounts here because this is a single-browser prototype without a backend login server. In production, each party holds private credentials and hardware-backed signing keys. The ledger still enforces role permissions and ECDSA P-256 signatures on every block.
+            <strong>Simulation note:</strong> Anyone can switch demo accounts here because this is a single-browser prototype without a backend login server. In production, each party holds private credentials and hardware-backed signing keys. The ledger enforces rules R1–R13 and ECDSA P-256 signatures on every block.
           </div>
         </div>
       </section>
@@ -1478,17 +1718,32 @@
       <!-- 3. BALANCES -->
       <section aria-labelledby="balancesHeading">
         <div class="section-head">
-          <h2 id="balancesHeading" class="section-title">Balances (Replayed from Chain)</h2>
-          <span id="balancesIntegrityNote" class="status-pill status-neutral">Total: ₹20,50,000</span>
+          <h2 id="balancesHeading" class="section-title">Balances &amp; Party Status (Replayed from Chain)</h2>
+          <span id="balancesIntegrityNote" class="status-pill status-neutral">Total: ₹40,50,000</span>
         </div>
         <div id="balancesGrid" class="balances-grid"></div>
       </section>
 
-      <!-- 4. INVOICES & DEMO TOOLS -->
+      <!-- 4. KYC COMPLIANCE PANEL -->
+      <section aria-labelledby="kycHeading">
+        <div class="section-head">
+          <h2 id="kycHeading" class="section-title">KYC Compliance &amp; Buyer Credit Ratings</h2>
+          <span id="kycRoleNoticePill" class="status-pill status-neutral">View KYC Status</span>
+        </div>
+        <div class="surface-card">
+          <div class="kyc-notice">
+            Demo only. Do not enter real ID numbers. Off-chain mock KYC records live in browser storage; only the SHA-256 hash and buyer credit rating are stored on-chain.
+          </div>
+          <div id="kycNonOfficerNote" class="form-role-note hidden"></div>
+          <div id="kycPanelGrid" class="kyc-grid"></div>
+        </div>
+      </section>
+
+      <!-- 5. INVOICES, RISK PRICING & DEMO TOOLS -->
       <section aria-labelledby="invoicesHeading">
         <div class="section-head">
-          <h2 id="invoicesHeading" class="section-title">Invoices, Signing &amp; Demo Tools</h2>
-          <span class="status-pill status-neutral">Seller: Sharma Textiles → Buyer: Metro Retail</span>
+          <h2 id="invoicesHeading" class="section-title">Invoices, Risk Pricing &amp; Demo Tools</h2>
+          <span class="status-pill status-neutral">Spreads: A +0% · B +3% · C +6%</span>
         </div>
 
         <div class="surface-card">
@@ -1499,8 +1754,16 @@
               <input id="invNoInput" class="input mono" type="text" value="INV-103" placeholder="INV-103" required />
             </div>
             <div class="field">
+              <label for="invBuyerSelect">Buyer</label>
+              <select id="invBuyerSelect" class="input">
+                <option value="buyer">Metro Retail (Rating A)</option>
+                <option value="buyer_b">Urban Mart (Rating B)</option>
+                <option value="buyer_c">QuickBazaar (Rating C)</option>
+              </select>
+            </div>
+            <div class="field">
               <label for="invAmountInput">Amount (₹)</label>
-              <input id="invAmountInput" class="input num" type="number" min="1000" step="1000" value="150000" required />
+              <input id="invAmountInput" class="input num" type="number" min="1000" step="1000" value="200000" required />
             </div>
             <div class="field">
               <label for="invTermsSelect">Terms</label>
@@ -1515,10 +1778,14 @@
 
           <div class="rate-bar">
             <div class="rate-control">
-              <label for="discountRateInput" class="rate-hint"><strong>Discount rate (% / year):</strong></label>
-              <input id="discountRateInput" class="input num" type="number" min="1" max="50" step="0.5" value="12" />
+              <label for="previewLenderSelect" class="rate-hint"><strong>Compare lender offer:</strong></label>
+              <select id="previewLenderSelect" class="input" style="width:auto;min-width:210px;">
+                <option value="lender_a">Lender A (9.5% base p.a.)</option>
+                <option value="lender_b">Lender B (11.0% base p.a.)</option>
+              </select>
+              <span id="rateBuyerContext" class="rate-hint">Selected buyer: Metro Retail (Rating A)</span>
             </div>
-            <span id="ratePreview" class="rate-hint num">Preview on ₹1,50,000 / 60d: ₹1,47,041 payout</span>
+            <div id="rateBreakdown" class="rate-breakdown num"></div>
           </div>
 
           <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border-strong);">
@@ -1545,7 +1812,16 @@
         <div id="invoiceList" class="invoice-list"></div>
       </section>
 
-      <!-- 5. REJECTED ATTEMPTS LOG (off-chain) -->
+      <!-- ACTIVE INVOICE PASSPORT MODAL/PANEL -->
+      <section id="passportPanelSection" class="hidden" aria-labelledby="passportPanelHeading">
+        <div class="section-head">
+          <h2 id="passportPanelHeading" class="section-title">Invoice Passport</h2>
+          <button id="closePassportBtn" class="btn btn-sm" type="button">Close passport</button>
+        </div>
+        <div id="passportPanelContent" class="passport-card"></div>
+      </section>
+
+      <!-- 6. REJECTED ATTEMPTS LOG (off-chain) -->
       <section aria-labelledby="rejectionsHeading">
         <div class="section-head">
           <h2 id="rejectionsHeading" class="section-title">Rejected-Attempts Log (Off-chain, Last 10)</h2>
@@ -1554,7 +1830,7 @@
         <div id="rejectionLogContainer" class="surface-card"></div>
       </section>
 
-      <!-- 6. THE CHAIN -->
+      <!-- 7. THE CHAIN -->
       <section aria-labelledby="chainHeading">
         <div class="section-head">
           <h2 id="chainHeading" class="section-title">The Chain (SHA-256 + ECDSA P-256 + PoW <span class="mono">00</span>)</h2>
@@ -1565,7 +1841,7 @@
           <div>
             <strong id="chainBannerTitle">Chain valid: all hashes, links &amp; signatures match</strong>
             <div id="chainBannerSub" style="font-size: 12.5px; opacity: 0.9;">
-              Every block passes SHA-256 PoW (00), prevHash linking, R8 role check, and ECDSA P-256 signature verification.
+              Every block passes SHA-256 PoW (00), prevHash linking, R1–R12 checks, and ECDSA P-256 verification.
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1584,39 +1860,63 @@
     </div>
 
     <footer class="footer-note">
-      Simulation: the demo passwords and keys are stored in this browser. A real system would use separate devices, secure key storage and a shared network.
+      Simulation: the demo passwords, mock KYC records and keys are stored in this browser. A real system would use separate devices, secure key storage and a shared network.
     </footer>
   </main>
+
+  <!-- DEDICATED PRINT VIEW FOR SIGNED INVOICE DOCUMENT (Feature 4) -->
+  <div id="printDocumentContainer" aria-hidden="true"></div>
 
   <script>
     (function () {
       'use strict';
 
       // =========================================================================
-      // STORAGE KEYS & CONSTANTS
+      // STORAGE KEYS, ACCOUNTS & CONSTANTS
       // =========================================================================
-      const CHAIN_STORAGE_KEY = 'vajas_chain_v2';
-      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v2'; // Simulation-only private/public JWKs
-      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v2';
+      const CHAIN_STORAGE_KEY = 'vajas_chain_v4';
+      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v4';
+      const KYC_STORAGE_KEY = 'vajas_kyc_records_v4';
+      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v4';
       const THEME_KEY = 'vajas_theme_v1';
-      const SESSION_KEY = 'vajas_session_v2';
+      const SESSION_KEY = 'vajas_session_v4';
       const DIFFICULTY_PREFIX = '00';
+
+      const RATING_SPREADS = { A: 0, B: 3, C: 6 };
+      const LENDER_BASE_RATES = { lender_a: 9.5, lender_b: 11 };
+
+      function getLenderName(lenderId) {
+        if (lenderId === 'lender_a') return 'Lender A';
+        if (lenderId === 'lender_b') return 'Lender B';
+        if (lenderId === 'none') return 'Direct Pay Only';
+        return lenderId || '—';
+      }
 
       const INITIAL_BALANCES = {
         seller: 50000,
         buyer: 1000000,
+        buyer_b: 1000000,
+        buyer_c: 1000000,
         lender_a: 500000,
         lender_b: 500000
       };
 
-      const ACTING_PARTIES = [
-        { id: 'seller', name: 'Sharma Textiles', role: 'seller', roleLabel: 'Seller' },
-        { id: 'buyer', name: 'Metro Retail', role: 'buyer', roleLabel: 'Buyer' },
-        { id: 'lender_a', name: 'Lender A', role: 'lender', roleLabel: 'Lender' },
-        { id: 'lender_b', name: 'Lender B', role: 'lender', roleLabel: 'Lender' }
+      const FINANCIAL_PARTIES = [
+        { id: 'seller',   name: 'Sharma Textiles', role: 'seller', roleLabel: 'Seller' },
+        { id: 'buyer',    name: 'Metro Retail',    role: 'buyer',  roleLabel: 'Buyer' },
+        { id: 'buyer_b',  name: 'Urban Mart',      role: 'buyer',  roleLabel: 'Buyer' },
+        { id: 'buyer_c',  name: 'QuickBazaar',     role: 'buyer',  roleLabel: 'Buyer' },
+        { id: 'lender_a', name: 'Lender A',        role: 'lender', roleLabel: 'Lender' },
+        { id: 'lender_b', name: 'Lender B',        role: 'lender', roleLabel: 'Lender' }
       ];
 
-      // Demo accounts: passwords compared strictly by SHA-256 hex digest (not plain text).
+      // All 7 signing parties registered in Genesis (Auditor has no key pair)
+      const SIGNING_PARTIES = [
+        ...FINANCIAL_PARTIES,
+        { id: 'kyc_officer', name: 'Compliance Officer', role: 'kyc_officer', roleLabel: 'Compliance Officer' }
+      ];
+
+      // Demo accounts: passwords compared strictly by SHA-256 hex digest.
       const DEMO_ACCOUNTS = [
         {
           id: 'seller',
@@ -1630,9 +1930,25 @@
           id: 'buyer',
           name: 'Metro Retail',
           role: 'buyer',
-          roleLabel: 'Buyer',
+          roleLabel: 'Buyer (Rating A)',
           demoPassword: 'buyer123',
           passwordHash: 'e547bd13228250dfb4c7df1d1ebb78cfd9f2ada56ebb0c425d35829dd3ac4ae8'
+        },
+        {
+          id: 'buyer_b',
+          name: 'Urban Mart',
+          role: 'buyer',
+          roleLabel: 'Buyer (Rating B)',
+          demoPassword: 'urban123',
+          passwordHash: '66acbe5f0e671d14023c31aefc030849b19cf3ea306e8d9c4c1ce9868753c48f'
+        },
+        {
+          id: 'buyer_c',
+          name: 'QuickBazaar',
+          role: 'buyer',
+          roleLabel: 'Buyer (Rating C)',
+          demoPassword: 'quick123',
+          passwordHash: '92758448548e62d8e0ec651e148bc5e7262e785c85af929e7dba4e0a291988c6'
         },
         {
           id: 'lender_a',
@@ -1651,6 +1967,14 @@
           passwordHash: '344a5d19c82f268da6a20ff48c0a51f960f1aab193ebcd53bc9594378a6795fc'
         },
         {
+          id: 'kyc_officer',
+          name: 'Compliance Officer',
+          role: 'kyc_officer',
+          roleLabel: 'Compliance Officer',
+          demoPassword: 'kyc123',
+          passwordHash: '1a5ceb3e9421ee1f72820e73c5d23bece081c3754e33c36c6f7bcf8720ac43a6'
+        },
+        {
           id: 'auditor',
           name: 'External Auditor',
           role: 'auditor',
@@ -1660,37 +1984,102 @@
         }
       ];
 
+      function defaultKycRecords() {
+        return {
+          seller: {
+            partyId: 'seller',
+            legalName: 'Sharma Textiles Pvt Ltd',
+            entityType: 'MSME Manufacturer',
+            registrationId: 'DEMO-1042',
+            taxId: 'DEMO-8811',
+            city: 'Surat',
+            rating: ''
+          },
+          buyer: {
+            partyId: 'buyer',
+            legalName: 'Metro Retail Stores Ltd',
+            entityType: 'Enterprise Retail',
+            registrationId: 'DEMO-2019',
+            taxId: 'DEMO-7741',
+            city: 'Mumbai',
+            rating: 'A'
+          },
+          buyer_b: {
+            partyId: 'buyer_b',
+            legalName: 'Urban Mart Supermarkets',
+            entityType: 'Mid-Market Retail',
+            registrationId: 'DEMO-3084',
+            taxId: 'DEMO-6632',
+            city: 'Chennai',
+            rating: 'B'
+          },
+          buyer_c: {
+            partyId: 'buyer_c',
+            legalName: 'QuickBazaar Commerce Pvt Ltd',
+            entityType: 'Growing Marketplace',
+            registrationId: 'DEMO-4083',
+            taxId: 'DEMO-9914',
+            city: 'Bengaluru',
+            rating: 'C'
+          },
+          lender_a: {
+            partyId: 'lender_a',
+            legalName: 'Lender A Capital NBFC',
+            entityType: 'Financier / NBFC',
+            registrationId: 'DEMO-5101',
+            taxId: 'DEMO-5520',
+            city: 'Mumbai',
+            rating: ''
+          },
+          lender_b: {
+            partyId: 'lender_b',
+            legalName: 'Lender B Trade Finance',
+            entityType: 'Financier / NBFC',
+            registrationId: 'DEMO-6204',
+            taxId: 'DEMO-4419',
+            city: 'Delhi',
+            rating: ''
+          }
+        };
+      }
+
       // =========================================================================
-      // PERMISSION TABLE (R8) & VERIFICATION ORDER
+      // PERMISSION TABLE (R8, R12) & VERIFICATION ORDER
       // Order checked for EVERY non-genesis block during write AND chain replay:
       //   a) actorId exists in Genesis party registry
       //   b) actor's registered role is permitted for action (ROLE_PERMISSIONS)
       //   c) ECDSA P-256 signature verifies against actor's registered public key
       // =========================================================================
       const ROLE_PERMISSIONS = {
-        ISSUE:   { roles: ['seller'], label: 'Issue invoice',  reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
-        ACCEPT:  { roles: ['buyer'],  label: 'Accept invoice', reason: 'Only Buyer (Metro Retail) can accept an invoice' },
-        FINANCE: { roles: ['lender'], label: 'Finance invoice', reason: 'Only a Lender (Lender A or Lender B) can finance an invoice' },
-        SETTLE:  { roles: ['buyer'],  label: 'Pay invoice',    reason: 'Only Buyer (Metro Retail) can pay/settle an invoice' }
+        ISSUE:      { roles: ['seller'],      label: 'Issue invoice',       reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
+        ACCEPT:     { roles: ['buyer'],       label: 'Accept invoice',      reason: 'Only the invoice buyer can accept an invoice' },
+        FINANCE:    { roles: ['lender'],      label: 'Finance invoice',     reason: 'Only a Lender (Lender A or Lender B) can finance an invoice' },
+        SETTLE:     { roles: ['buyer'],       label: 'Pay invoice',         reason: 'Only the invoice buyer can pay/settle an invoice' },
+        KYC_VERIFY: { roles: ['kyc_officer'], label: 'Verify KYC',          reason: 'Only the Compliance Officer can verify KYC (R12)' },
+        KYC_REJECT: { roles: ['kyc_officer'], label: 'Reject KYC',          reason: 'Only the Compliance Officer can reject KYC (R12)' }
       };
 
       const ACCESS_MATRIX_ROWS = [
-        { key: 'ISSUE',   action: 'Issue invoice',           permitted: 'Seller',          roles: ['seller'] },
-        { key: 'ACCEPT',  action: 'Accept invoice',          permitted: 'Buyer',           roles: ['buyer'] },
-        { key: 'FINANCE', action: 'Finance invoice',         permitted: 'Lender (A or B)', roles: ['lender'] },
-        { key: 'SETTLE',  action: 'Pay invoice',             permitted: 'Buyer',           roles: ['buyer'] },
-        { key: 'VIEW',    action: 'View chain and balances', permitted: 'All roles',       roles: ['seller', 'buyer', 'lender', 'auditor'] },
-        { key: 'VERIFY',  action: 'Run validity check',      permitted: 'All roles',       roles: ['seller', 'buyer', 'lender', 'auditor'] }
+        { key: 'ISSUE',   action: 'Issue invoice',                         permitted: 'Seller',                       roles: ['seller'] },
+        { key: 'ACCEPT',  action: 'Accept invoice & choose lender',        permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'FINANCE', action: 'Finance invoice (buyer-chosen lender)', permitted: 'Nominated Lender (A or B)',     roles: ['lender'] },
+        { key: 'SETTLE',  action: 'Pay invoice',                           permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'KYC_OP',  action: 'Verify or reject KYC',                  permitted: 'Compliance Officer',           roles: ['kyc_officer'] },
+        { key: 'KYC_VW',  action: 'View KYC status',                       permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
+        { key: 'VIEW',    action: 'View chain, balances, QR, JSON',        permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
+        { key: 'VERIFY',  action: 'Run validity / passport check',         permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] }
       ];
 
       let chain = [];
-      let simKeys = {}; // { seller: { privateJwk, publicJwk, keyFingerprint }, ... }
+      let simKeys = {}; // { partyId: { privateJwk, publicJwk, rawPublicB64u, keyFingerprint } }
+      let kycRecords = {}; // Off-chain mock KYC records in browser storage
       let rejections = [];
       let currentSession = null;
+      let activePassportInvoiceNo = null;
       let isBusy = false;
 
       // =========================================================================
-      // 1. CRYPTO HELPERS (SHA-256 + ECDSA P-256 via Web Crypto API)
+      // 1. CRYPTO & FORMATTING HELPERS (SHA-256 + ECDSA P-256)
       // =========================================================================
       function formatINR(value) {
         const num = Number(value) || 0;
@@ -1707,8 +2096,8 @@
           .replace(/'/g, '&#39;');
       }
 
-      function computePayout(faceValue, annualRatePct, termsDays) {
-        const raw = faceValue * (1 - (annualRatePct / 100) * (termsDays / 365));
+      function computeAdvance(faceValue, effectiveRatePct, termsDays) {
+        const raw = faceValue * (1 - (effectiveRatePct / 100) * (termsDays / 365));
         return Math.max(0, Math.round(raw));
       }
 
@@ -1726,6 +2115,14 @@
         return out;
       }
 
+      function utf8ToBase64Url(str) {
+        return bytesToBase64Url(new TextEncoder().encode(str));
+      }
+
+      function base64UrlToUtf8(b64u) {
+        return new TextDecoder().decode(base64UrlToBytes(b64u));
+      }
+
       async function sha256(text) {
         if (window.crypto && window.crypto.subtle) {
           const enc = new TextEncoder().encode(text);
@@ -1735,9 +2132,44 @@
         throw new Error('Web Crypto API (crypto.subtle) is required for SHA-256 and ECDSA P-256.');
       }
 
+      function canonicalKycString(rec) {
+        return JSON.stringify({
+          partyId: rec.partyId,
+          legalName: (rec.legalName || '').trim(),
+          entityType: (rec.entityType || '').trim(),
+          registrationId: (rec.registrationId || '').trim(),
+          taxId: (rec.taxId || '').trim(),
+          city: (rec.city || '').trim()
+        });
+      }
+
+      async function computeKycHash(rec) {
+        return sha256(canonicalKycString(rec));
+      }
+
+      function canonicalInvoiceCore(invNo, sellerId, buyerId, faceValue, terms, salt) {
+        return JSON.stringify({
+          invoiceNo: invNo,
+          sellerId,
+          buyerId,
+          faceValue: Number(faceValue),
+          terms: Number(terms),
+          salt: String(salt)
+        });
+      }
+
+      async function computeInvoiceFingerprint(invNo, sellerId, buyerId, faceValue, terms, salt) {
+        return sha256(canonicalInvoiceCore(invNo, sellerId, buyerId, faceValue, terms, salt));
+      }
+
+      function formatPassportId(fingerprintHex) {
+        const clean = (fingerprintHex || '').slice(0, 12).toUpperCase().padEnd(12, '0');
+        return `VJS-${clean.slice(0, 4)}-${clean.slice(4, 8)}-${clean.slice(8, 12)}`;
+      }
+
       async function generatePartyKeyPairs() {
         const keys = {};
-        for (const party of ACTING_PARTIES) {
+        for (const party of SIGNING_PARTIES) {
           const pair = await crypto.subtle.generateKey(
             { name: 'ECDSA', namedCurve: 'P-256' },
             true,
@@ -1745,8 +2177,10 @@
           );
           const privateJwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
           const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
-          const fp = (await sha256(JSON.stringify({ x: publicJwk.x, y: publicJwk.y, crv: publicJwk.crv }))).slice(0, 12);
-          keys[party.id] = { privateJwk, publicJwk, keyFingerprint: fp };
+          const rawPubBuf = await crypto.subtle.exportKey('raw', pair.publicKey);
+          const rawPublicB64u = bytesToBase64Url(new Uint8Array(rawPubBuf));
+          const fp = (await sha256(rawPublicB64u)).slice(0, 12);
+          keys[party.id] = { privateJwk, publicJwk, rawPublicB64u, keyFingerprint: fp };
         }
         return keys;
       }
@@ -1755,12 +2189,19 @@
       function canonicalActionPayload(b) {
         return JSON.stringify({
           action: b.action,
-          invoiceNo: b.invoiceNo,
+          invoiceNo: b.invoiceNo || '',
           actorId: b.actorId,
-          amount: Number(b.amount),
-          terms: Number(b.terms),
-          rate: Number(b.rate || 0),
-          fingerprint: b.fingerprint,
+          buyerId: b.buyerId || '',
+          nominatedLenderId: b.nominatedLenderId || '',
+          kycPartyId: b.kycPartyId || '',
+          kycHash: b.kycHash || '',
+          rating: b.rating || '',
+          amount: Number(b.amount || 0),
+          terms: Number(b.terms || 0),
+          baseRate: Number(b.baseRate || 0),
+          spread: Number(b.spread || 0),
+          effectiveRate: Number(b.effectiveRate || 0),
+          fingerprint: b.fingerprint || '',
           timestamp: b.timestamp,
           prevHash: b.prevHash
         });
@@ -1773,13 +2214,20 @@
           prevHash: b.prevHash,
           timestamp: b.timestamp,
           action: b.action,
-          invoiceNo: b.invoiceNo,
+          invoiceNo: b.invoiceNo || '',
           actorId: b.actorId,
           actor: b.actor,
-          amount: Number(b.amount),
-          terms: Number(b.terms),
-          rate: Number(b.rate || 0),
-          fingerprint: b.fingerprint,
+          buyerId: b.buyerId || '',
+          nominatedLenderId: b.nominatedLenderId || '',
+          kycPartyId: b.kycPartyId || '',
+          kycHash: b.kycHash || '',
+          rating: b.rating || '',
+          amount: Number(b.amount || 0),
+          terms: Number(b.terms || 0),
+          baseRate: Number(b.baseRate || 0),
+          spread: Number(b.spread || 0),
+          effectiveRate: Number(b.effectiveRate || 0),
+          fingerprint: b.fingerprint || '',
           registry: b.index === 0 ? (b.registry || []) : undefined,
           signature: b.index === 0 ? undefined : (b.signature || ''),
           nonce: Number(b.nonce)
@@ -1799,7 +2247,7 @@
         return bytesToBase64Url(new Uint8Array(sigBuf));
       }
 
-      async function verifyActionSignature(blockFields, publicJwk, signatureB64u) {
+      async function verifySignatureWithJwk(blockFields, publicJwk, signatureB64u) {
         try {
           if (!signatureB64u || !publicJwk) return false;
           const key = await crypto.subtle.importKey(
@@ -1810,8 +2258,24 @@
             ['verify']
           );
           const msg = new TextEncoder().encode(canonicalActionPayload(blockFields));
-          const sigBytes = base64UrlToBytes(signatureB64u);
-          return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sigBytes, msg);
+          return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, base64UrlToBytes(signatureB64u), msg);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function verifySignatureWithRaw(blockFields, rawPubB64u, signatureB64u) {
+        try {
+          if (!signatureB64u || !rawPubB64u) return false;
+          const key = await crypto.subtle.importKey(
+            'raw',
+            base64UrlToBytes(rawPubB64u),
+            { name: 'ECDSA', namedCurve: 'P-256' },
+            true,
+            ['verify']
+          );
+          const msg = new TextEncoder().encode(canonicalActionPayload(blockFields));
+          return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, base64UrlToBytes(signatureB64u), msg);
         } catch (e) {
           return false;
         }
@@ -1838,7 +2302,7 @@
       }
 
       // =========================================================================
-      // 2. SESSION & AUTH (sessionStorage + SHA-256 password check)
+      // 2. SESSION & AUTH
       // =========================================================================
       function loadSession() {
         try {
@@ -1865,7 +2329,7 @@
         const cleanId = (username || '').trim().toLowerCase();
         const account = DEMO_ACCOUNTS.find((a) => a.id === cleanId);
         if (!account) {
-          return { ok: false, error: 'Unknown account ID. Use seller, buyer, lender_a, lender_b, or auditor.' };
+          return { ok: false, error: 'Unknown account ID.' };
         }
         const pwdHash = await sha256(password || '');
         if (pwdHash !== account.passwordHash) {
@@ -1878,11 +2342,16 @@
       }
 
       // =========================================================================
-      // 3. LEDGER RULES (APPLY & VALIDATE: R1–R8 + ECDSA P-256 VERIFICATION)
+      // 3. LEDGER RULES (R1–R12 + ECDSA P-256 VERIFICATION)
       // =========================================================================
       function getGenesisRegistry(blocks) {
         if (!blocks || !blocks.length || !Array.isArray(blocks[0].registry)) return [];
         return blocks[0].registry;
+      }
+
+      function getPartyName(id) {
+        const found = SIGNING_PARTIES.find((p) => p.id === id);
+        return found ? found.name : id;
       }
 
       function recordRejection(attemptedAction, reason, actorOverride) {
@@ -1898,42 +2367,336 @@
         } catch (e) {}
       }
 
-      // Verify a single non-genesis block's actor, role permission (R8), and ECDSA signature
+      // Verify actor existence, R8/R12 role permission, and ECDSA P-256 signature
       async function verifyBlockAuthAndSignature(block, registry) {
-        // (a) Actor exists in Genesis party registry
         const party = registry.find((p) => p.id === block.actorId);
         if (!party) {
           return {
             ok: false,
             code: 'UNKNOWN_ACTOR',
-            reason: `Rejected: actor "${block.actorId || 'unknown'}" does not exist in the genesis party registry.`
+            reason: `Rejected: actor "${block.actorId || 'unknown'}" is not in the genesis registry.`
           };
         }
 
-        // (b) Actor's role is permitted to perform this action type (Rule R8)
         const rule = ROLE_PERMISSIONS[block.action];
         if (!rule || !rule.roles.includes(party.role)) {
+          const ruleCode = (block.action === 'KYC_VERIFY' || block.action === 'KYC_REJECT') ? 'R12' : 'R8';
           return {
             ok: false,
             code: 'ROLE_FORBIDDEN',
-            reason: `Rejected (R8): ${party.name} (${party.role}) is not permitted to perform ${block.action}. ${rule ? rule.reason : ''}`
+            reason: `Rejected (${ruleCode}): ${party.name} (${party.role}) cannot perform ${block.action}. ${rule ? rule.reason : ''}`
           };
         }
 
-        // (c) ECDSA P-256 signature is valid against actor's registered public key
-        const sigValid = await verifyActionSignature(block, party.publicKey, block.signature);
+        const sigValid = await verifySignatureWithJwk(block, party.publicKey, block.signature);
         if (!sigValid) {
           return {
             ok: false,
             code: 'BAD_SIGNATURE',
-            reason: `Rejected: signature does not match ${party.name}'s public key (data altered or forged signature).`
+            reason: `Rejected: signature does not match ${party.name}'s public key (altered data or forged signature).`
           };
         }
 
         return { ok: true, party };
       }
 
-      // Validate the entire chain: hashes, PoW, prevHash links, AND actor/role/signature for every block
+      // Replay KYC, balances, invoice state, and business rules over a sequence of blocks
+      function replayLedger(blocks) {
+        const balances = { ...INITIAL_BALANCES };
+        const kycState = {};
+        FINANCIAL_PARTIES.forEach((p) => {
+          kycState[p.id] = {
+            status: 'PENDING',
+            kycHash: null,
+            rating: p.role === 'buyer' ? (p.id === 'buyer' ? 'A' : p.id === 'buyer_b' ? 'B' : 'C') : '',
+            updatedBy: null,
+            blockIndex: null
+          };
+        });
+
+        const invoices = {};
+
+        for (const b of blocks) {
+          const amt = Number(b.amount) || 0;
+          const key = (b.invoiceNo || '').toUpperCase();
+          const shortSig = b.signature ? b.signature.slice(0, 10) + '…' : '';
+
+          if (b.action === 'KYC_VERIFY' && kycState[b.kycPartyId]) {
+            kycState[b.kycPartyId] = {
+              status: 'VERIFIED',
+              kycHash: b.kycHash,
+              rating: b.rating || kycState[b.kycPartyId].rating,
+              updatedBy: b.actor,
+              blockIndex: b.index
+            };
+          } else if (b.action === 'KYC_REJECT' && kycState[b.kycPartyId]) {
+            kycState[b.kycPartyId] = {
+              status: 'REJECTED',
+              kycHash: b.kycHash,
+              rating: b.rating || kycState[b.kycPartyId].rating,
+              updatedBy: b.actor,
+              blockIndex: b.index
+            };
+          } else if (b.action === 'ISSUE') {
+            invoices[key] = {
+              invoiceNo: b.invoiceNo,
+              passportId: formatPassportId(b.fingerprint),
+              sellerId: 'seller',
+              sellerName: 'Sharma Textiles',
+              buyerId: b.buyerId || 'buyer',
+              buyerName: getPartyName(b.buyerId || 'buyer'),
+              buyerRating: kycState[b.buyerId || 'buyer'] ? kycState[b.buyerId || 'buyer'].rating : 'A',
+              faceValue: amt,
+              terms: Number(b.terms),
+              salt: b.salt || '',
+              status: 'ISSUED',
+              holderId: 'seller',
+              holderName: 'Sharma Textiles',
+              nominatedLenderId: null,
+              nominatedLenderName: null,
+              financedById: null,
+              financedByName: null,
+              baseRate: null,
+              spread: null,
+              effectiveRate: null,
+              payoutAmount: null,
+              lenderGain: null,
+              fingerprint: b.fingerprint,
+              events: [{
+                action: 'ISSUE',
+                actorId: b.actorId,
+                actor: b.actor,
+                blockIndex: b.index,
+                blockHash: b.hash,
+                signature: b.signature,
+                keyFingerprint: b.keyFingerprint,
+                timestamp: b.timestamp,
+                prevHash: b.prevHash,
+                amount: amt,
+                terms: Number(b.terms),
+                baseRate: 0,
+                spread: 0,
+                effectiveRate: 0,
+                buyerId: b.buyerId || 'buyer',
+                fingerprint: b.fingerprint
+              }],
+              issuedSig: shortSig,
+              acceptedSig: null,
+              financedSig: null,
+              paidSig: null
+            };
+          } else if (b.action === 'ACCEPT' && invoices[key]) {
+            const nomId = b.nominatedLenderId || 'none';
+            invoices[key].status = 'ACCEPTED';
+            invoices[key].nominatedLenderId = nomId;
+            invoices[key].nominatedLenderName = getLenderName(nomId);
+            invoices[key].acceptedSig = shortSig;
+            invoices[key].events.push({
+              action: 'ACCEPT',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: 0,
+              spread: 0,
+              effectiveRate: 0,
+              buyerId: b.buyerId || invoices[key].buyerId,
+              nominatedLenderId: nomId,
+              fingerprint: b.fingerprint
+            });
+          } else if (b.action === 'FINANCE' && invoices[key]) {
+            const inv = invoices[key];
+            const lenderId = b.actorId === 'lender_b' ? 'lender_b' : 'lender_a';
+            const lenderName = lenderId === 'lender_b' ? 'Lender B' : 'Lender A';
+            balances[lenderId] -= amt;
+            balances.seller += amt;
+
+            inv.status = 'FINANCED';
+            inv.holderId = lenderId;
+            inv.holderName = lenderName;
+            inv.financedById = lenderId;
+            inv.financedByName = lenderName;
+            inv.baseRate = Number(b.baseRate);
+            inv.spread = Number(b.spread);
+            inv.effectiveRate = Number(b.effectiveRate);
+            inv.payoutAmount = amt;
+            inv.lenderGain = inv.faceValue - amt;
+            inv.financedSig = shortSig;
+            inv.events.push({
+              action: 'FINANCE',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: Number(b.baseRate),
+              spread: Number(b.spread),
+              effectiveRate: Number(b.effectiveRate),
+              buyerId: b.buyerId || inv.buyerId,
+              fingerprint: b.fingerprint
+            });
+          } else if (b.action === 'SETTLE' && invoices[key]) {
+            const inv = invoices[key];
+            const receiverId = inv.holderId || 'seller';
+            balances[inv.buyerId] -= amt;
+            balances[receiverId] += amt;
+            inv.status = 'SETTLED';
+            inv.paidSig = shortSig;
+            inv.events.push({
+              action: 'SETTLE',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: 0,
+              spread: 0,
+              effectiveRate: 0,
+              buyerId: b.buyerId || inv.buyerId,
+              fingerprint: b.fingerprint
+            });
+          }
+        }
+
+        return {
+          balances,
+          kycState,
+          invoices: Object.values(invoices).reverse()
+        };
+      }
+
+      // Check business/KYC/rate/buyer rules on a single block given prefix state (enforced during replay & validation!)
+      function evaluateBlockBusinessRules(b, prefixBlocks) {
+        const { balances, kycState, invoices } = replayLedger(prefixBlocks);
+        const key = (b.invoiceNo || '').toUpperCase();
+        const inv = invoices.find((x) => x.invoiceNo.toUpperCase() === key);
+
+        if (b.action === 'KYC_VERIFY') {
+          if (!kycState[b.kycPartyId]) return { ok: false, reason: `Rejected: unknown KYC party "${b.kycPartyId}".` };
+          const partyMeta = FINANCIAL_PARTIES.find((p) => p.id === b.kycPartyId);
+          if (partyMeta && partyMeta.role === 'buyer' && !Object.prototype.hasOwnProperty.call(RATING_SPREADS, b.rating)) {
+            return { ok: false, reason: `Rejected: buyer KYC verification requires rating A, B, or C.` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'KYC_REJECT') {
+          if (!kycState[b.kycPartyId]) return { ok: false, reason: `Rejected: unknown KYC party "${b.kycPartyId}".` };
+          return { ok: true };
+        }
+
+        if (b.action === 'ISSUE') {
+          if (inv) return { ok: false, reason: `Rejected (R1): Invoice number ${b.invoiceNo} already exists on the chain.` };
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          if (!kycState[b.buyerId] || kycState[b.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${getPartyName(b.buyerId)} is not KYC verified (status: ${kycState[b.buyerId] ? kycState[b.buyerId].status : 'Unknown'}).` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'ACCEPT') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status !== 'ISSUED') return { ok: false, reason: `Rejected: ${b.invoiceNo} is not awaiting acceptance.` };
+          // R10: Invoice's own buyer only
+          if (b.actorId !== inv.buyerId) {
+            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can accept ${b.invoiceNo}.` };
+          }
+          // R9: KYC gate
+          if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
+          }
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          // R13: Buyer lender nomination must be valid (lender_a, lender_b, or none) & KYC verified if lender chosen
+          const nomId = b.nominatedLenderId;
+          if (!['lender_a', 'lender_b', 'none'].includes(nomId)) {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} must choose Lender A, Lender B, or Direct Pay Only when accepting.` };
+          }
+          if (nomId !== 'none' && (!kycState[nomId] || kycState[nomId].status !== 'VERIFIED')) {
+            return { ok: false, reason: `Rejected (R9): Nominated financier ${getLenderName(nomId)} is not KYC verified.` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'FINANCE') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
+          if (inv.status === 'FINANCED') return { ok: false, reason: `Rejected (R3): Double financing blocked — ${b.invoiceNo} was already financed by ${inv.financedByName}.` };
+          if (inv.status !== 'ACCEPTED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} has not been accepted by ${inv.buyerName} yet.` };
+          // R13: Only buyer-nominated lender may finance
+          if (!inv.nominatedLenderId || inv.nominatedLenderId === 'none') {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} selected Direct Pay Only (no lender financing authorized) for ${b.invoiceNo}.` };
+          }
+          if (b.actorId !== inv.nominatedLenderId) {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} chose ${inv.nominatedLenderName} to finance ${b.invoiceNo} — ${getPartyName(b.actorId)} is not authorized.` };
+          }
+          // R9: KYC gate for lender, seller, buyer
+          if (!kycState[b.actorId] || kycState[b.actorId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${getPartyName(b.actorId)} is not KYC verified.` };
+          }
+          if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
+          }
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          // R11: Base rate matches lender's rate + buyer rating spread and advance matches formula
+          const expectedBase = LENDER_BASE_RATES[b.actorId];
+          const buyerRating = kycState[inv.buyerId].rating || 'A';
+          const expectedSpread = RATING_SPREADS[buyerRating];
+          const base = Number(b.baseRate);
+          const spread = Number(b.spread);
+          const eff = Number(b.effectiveRate);
+          const expectedEff = expectedBase + expectedSpread;
+          const expectedAdvance = computeAdvance(inv.faceValue, expectedEff, inv.terms);
+          if (base !== expectedBase || spread !== expectedSpread || eff !== expectedEff || Number(b.amount) !== expectedAdvance) {
+            return { ok: false, reason: `Rejected (R11): rate or advance does not match ${getPartyName(b.actorId)} (${expectedBase}% base) + ${inv.buyerName}'s rating ${buyerRating} (+${expectedSpread}% -> ${expectedEff}% effective, ${formatINR(expectedAdvance)} advance).` };
+          }
+          // R4: Lender balance
+          if (Number(b.amount) > balances[b.actorId]) {
+            return { ok: false, reason: `Rejected (R4): ${getPartyName(b.actorId)} has ${formatINR(balances[b.actorId])}, less than required ${formatINR(b.amount)}.` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'SETTLE') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
+          if (b.actorId !== inv.buyerId) {
+            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can pay ${b.invoiceNo}.` };
+          }
+          if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
+          }
+          if (Number(b.amount) > balances[inv.buyerId]) {
+            return { ok: false, reason: `Rejected (R4): ${inv.buyerName}'s balance (${formatINR(balances[inv.buyerId])}) is below ${formatINR(b.amount)}.` };
+          }
+          return { ok: true };
+        }
+
+        return { ok: false, reason: `Rejected: unknown action ${b.action}` };
+      }
+
+      // Validate entire chain: hash, PoW, prevHash, Genesis registry, actor/role/signature, AND R1-R12 replay rules
       async function validateChain(blocks) {
         const results = [];
         let firstBrokenIndex = -1;
@@ -1948,19 +2711,22 @@
           const prevMatches = b.prevHash === expectedPrev;
 
           let authCheck = { ok: true, code: null, reason: '' };
+          let ruleCheck = { ok: true, reason: '' };
+
           if (i === 0) {
-            if (!Array.isArray(b.registry) || b.registry.length < 4) {
-              authCheck = { ok: false, code: 'BAD_REGISTRY', reason: 'Genesis block is missing the 4-party public key registry.' };
+            if (!Array.isArray(b.registry) || b.registry.length < SIGNING_PARTIES.length) {
+              authCheck = { ok: false, code: 'BAD_REGISTRY', reason: 'Genesis block is missing the 7-party public key registry.' };
             }
           } else {
             authCheck = await verifyBlockAuthAndSignature(b, registry);
+            ruleCheck = evaluateBlockBusinessRules(b, blocks.slice(0, i));
           }
 
           let state = 'valid';
           let reason = '';
           let signatureBrokenAfterRemine = false;
 
-          if (!hashMatches || !powValid || !prevMatches || !authCheck.ok) {
+          if (!hashMatches || !powValid || !prevMatches || !authCheck.ok || !ruleCheck.ok) {
             state = 'broken';
             if (firstBrokenIndex === -1) firstBrokenIndex = i;
             const reasons = [];
@@ -1973,6 +2739,7 @@
                 signatureBrokenAfterRemine = true;
               }
             }
+            if (!ruleCheck.ok) reasons.push(ruleCheck.reason);
             reason = reasons.join('; ');
           } else if (firstBrokenIndex !== -1) {
             state = 'untrusted';
@@ -1999,189 +2766,76 @@
         };
       }
 
-      // Replay balances and invoice states solely from the chain
-      function replayLedger(blocks) {
-        const balances = { ...INITIAL_BALANCES };
-        const invoices = {};
-
-        for (const b of blocks) {
-          const amt = Number(b.amount) || 0;
-          const key = (b.invoiceNo || '').toUpperCase();
-          const shortSig = b.signature ? b.signature.slice(0, 10) + '…' : '';
-
-          if (b.action === 'ISSUE') {
-            invoices[key] = {
-              invoiceNo: b.invoiceNo,
-              seller: 'Sharma Textiles',
-              buyer: 'Metro Retail',
-              faceValue: amt,
-              terms: Number(b.terms),
-              status: 'ISSUED',
-              holderId: 'seller',
-              holderName: 'Sharma Textiles',
-              financedById: null,
-              financedByName: null,
-              payoutAmount: null,
-              discountRate: null,
-              lenderGain: null,
-              fingerprint: b.fingerprint,
-              issuedSig: shortSig,
-              acceptedSig: null,
-              financedSig: null,
-              paidSig: null
-            };
-          } else if (b.action === 'ACCEPT' && invoices[key]) {
-            invoices[key].status = 'ACCEPTED';
-            invoices[key].acceptedSig = shortSig;
-          } else if (b.action === 'FINANCE' && invoices[key]) {
-            const inv = invoices[key];
-            const lenderId = b.actorId === 'lender_b' ? 'lender_b' : 'lender_a';
-            const lenderName = lenderId === 'lender_b' ? 'Lender B' : 'Lender A';
-            balances[lenderId] -= amt;
-            balances.seller += amt;
-
-            inv.status = 'FINANCED';
-            inv.holderId = lenderId;
-            inv.holderName = lenderName;
-            inv.financedById = lenderId;
-            inv.financedByName = lenderName;
-            inv.payoutAmount = amt;
-            inv.discountRate = Number(b.rate || 12);
-            inv.lenderGain = inv.faceValue - amt;
-            inv.financedSig = shortSig;
-          } else if (b.action === 'SETTLE' && invoices[key]) {
-            const inv = invoices[key];
-            const receiverId = inv.holderId || 'seller';
-            balances.buyer -= amt;
-            balances[receiverId] += amt;
-            inv.status = 'SETTLED';
-            inv.paidSig = shortSig;
-          }
-        }
-
-        return {
-          balances,
-          invoices: Object.values(invoices).reverse()
-        };
-      }
-
-      // Core ledger rule engine: enforces R7, registry/role/signature (a-c), and business rules R1–R6
-      async function proposeSignedAction({ action, invoiceNo, claimedActorId, signingPrivateJwk, amount, terms, rate = 0, fingerprint }) {
+      // Propose a signed action -> enforces R7, registry/role/signature (a-c), and R1-R12 before mining
+      async function proposeSignedAction(fields) {
         const registry = getGenesisRegistry(chain);
         const validation = await validateChain(chain);
 
-        // R7: No new blocks while chain is broken
         if (!validation.isValid) {
           const msg = `Rejected (R7): Chain is broken at Block ${validation.firstBrokenIndex}. Re-mine or Reset demo before adding new blocks.`;
-          recordRejection(`${action} ${invoiceNo || ''}`.trim(), msg);
+          recordRejection(`${fields.action} ${fields.invoiceNo || fields.kycPartyId || ''}`.trim(), msg);
           return { ok: false, reason: msg };
         }
 
         const prev = chain[chain.length - 1];
         const timestamp = new Date().toISOString();
-        const actorEntry = registry.find((p) => p.id === claimedActorId);
+        const actorEntry = registry.find((p) => p.id === fields.claimedActorId);
 
-        const candidateFields = {
+        const candidate = {
           index: chain.length,
           prevHash: prev.hash,
           timestamp,
-          action,
-          invoiceNo,
-          actorId: claimedActorId,
-          actor: actorEntry ? actorEntry.name : claimedActorId,
+          action: fields.action,
+          invoiceNo: fields.invoiceNo || '',
+          actorId: fields.claimedActorId,
+          actor: actorEntry ? actorEntry.name : fields.claimedActorId,
           keyFingerprint: actorEntry ? actorEntry.keyFingerprint : 'unknown',
-          amount: Number(amount),
-          terms: Number(terms),
-          rate: Number(rate),
-          fingerprint
+          buyerId: fields.buyerId || '',
+          nominatedLenderId: fields.nominatedLenderId || '',
+          kycPartyId: fields.kycPartyId || '',
+          kycHash: fields.kycHash || '',
+          rating: fields.rating || '',
+          amount: Number(fields.amount || 0),
+          terms: Number(fields.terms || 0),
+          baseRate: Number(fields.baseRate || 0),
+          spread: Number(fields.spread || 0),
+          effectiveRate: Number(fields.effectiveRate || 0),
+          fingerprint: fields.fingerprint || '',
+          salt: fields.salt || ''
         };
 
-        // Sign with provided private key (note: forgery attempt passes wrong key on purpose!)
-        candidateFields.signature = signingPrivateJwk
-          ? await signActionPayload(candidateFields, signingPrivateJwk)
+        candidate.signature = fields.signingPrivateJwk
+          ? await signActionPayload(candidate, fields.signingPrivateJwk)
           : '';
 
-        // Enforce (a) registry, (b) role permission R8, (c) ECDSA signature INSIDE ledger rules
-        const authResult = await verifyBlockAuthAndSignature(candidateFields, registry);
+        const authResult = await verifyBlockAuthAndSignature(candidate, registry);
         if (!authResult.ok) {
-          recordRejection(`${action} ${invoiceNo || ''}`.trim(), authResult.reason);
+          recordRejection(`${candidate.action} ${candidate.invoiceNo || candidate.kycPartyId}`.trim(), authResult.reason);
           return { ok: false, reason: authResult.reason };
         }
 
-        // Enforce invoice state machine rules R1–R6
-        const { balances, invoices } = replayLedger(chain);
-        const existing = invoices.find((inv) => inv.invoiceNo.toUpperCase() === invoiceNo.toUpperCase());
-
-        if (action === 'ISSUE') {
-          if (existing) {
-            const msg = `Rejected (R1): Invoice number ${invoiceNo} already exists on the chain.`;
-            recordRejection(`ISSUE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-        } else if (action === 'ACCEPT') {
-          if (!existing || existing.status !== 'ISSUED') {
-            const msg = `Rejected: ${invoiceNo} is not awaiting acceptance.`;
-            recordRejection(`ACCEPT ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-        } else if (action === 'FINANCE') {
-          if (!existing) {
-            const msg = `Rejected: Invoice ${invoiceNo} not found.`;
-            recordRejection(`FINANCE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-          if (existing.status === 'SETTLED') {
-            const msg = `Rejected (R6): ${invoiceNo} is already settled and closed.`;
-            recordRejection(`FINANCE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-          if (existing.status === 'FINANCED') {
-            const msg = `Rejected (R3): Double financing blocked — ${invoiceNo} was already financed by ${existing.financedByName}.`;
-            recordRejection(`FINANCE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-          if (existing.status !== 'ACCEPTED') {
-            const msg = `Rejected (R2): ${invoiceNo} has not been accepted by Metro Retail yet.`;
-            recordRejection(`FINANCE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-          if (Number(amount) > balances[claimedActorId]) {
-            const msg = `Rejected (R4): ${actorEntry.name} has ${formatINR(balances[claimedActorId])}, less than required ${formatINR(amount)}.`;
-            recordRejection(`FINANCE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-        } else if (action === 'SETTLE') {
-          if (!existing) {
-            const msg = `Rejected: Invoice ${invoiceNo} not found.`;
-            recordRejection(`SETTLE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-          if (existing.status === 'SETTLED') {
-            const msg = `Rejected (R6): ${invoiceNo} is already settled and closed.`;
-            recordRejection(`SETTLE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
-          if (Number(amount) > balances.buyer) {
-            const msg = `Rejected (R4): Metro Retail's balance (${formatINR(balances.buyer)}) is below ${formatINR(amount)}.`;
-            recordRejection(`SETTLE ${invoiceNo}`, msg);
-            return { ok: false, reason: msg };
-          }
+        const ruleResult = evaluateBlockBusinessRules(candidate, chain);
+        if (!ruleResult.ok) {
+          recordRejection(`${candidate.action} ${candidate.invoiceNo || candidate.kycPartyId}`.trim(), ruleResult.reason);
+          return { ok: false, reason: ruleResult.reason };
         }
 
-        // All ledger rules & signatures passed -> Mine block
-        const minedBlock = await mineBlock(candidateFields);
-        chain.push(minedBlock);
+        const mined = await mineBlock(candidate);
+        chain.push(mined);
         saveAllState();
-        return { ok: true, block: minedBlock };
+        return { ok: true, block: mined };
       }
 
-      // Create fresh Genesis (with public key registry) + INV-101 demo blocks signed by real keys
-      async function createStartingState(keys) {
-        const registry = ACTING_PARTIES.map((p) => ({
+      // =========================================================================
+      // 4. SEED DATA (GENESIS + KYC FOR ALL EXCEPT QUICKBAZAAR + INV-101)
+      // =========================================================================
+      async function createStartingState(keys, records) {
+        const registry = SIGNING_PARTIES.map((p) => ({
           id: p.id,
           name: p.name,
           role: p.role,
           keyFingerprint: keys[p.id].keyFingerprint,
+          rawPublicB64u: keys[p.id].rawPublicB64u,
           publicKey: keys[p.id].publicJwk
         }));
 
@@ -2197,68 +2851,103 @@
           keyFingerprint: 'genesis-reg',
           amount: 0,
           terms: 0,
-          rate: 0,
-          fingerprint: 'vajas-genesis-v2',
+          baseRate: 0,
+          spread: 0,
+          effectiveRate: 0,
+          fingerprint: 'vajas-genesis-v3',
           registry
         });
         blocks.push(b0);
 
-        const fp101 = (await sha256('INV-101|Sharma Textiles|Metro Retail|200000|60')).slice(0, 16);
+        async function appendSeedBlock(template, signerId, ts) {
+          const prev = blocks[blocks.length - 1];
+          const b = {
+            ...template,
+            index: blocks.length,
+            prevHash: prev.hash,
+            timestamp: ts,
+            keyFingerprint: keys[signerId].keyFingerprint
+          };
+          b.signature = await signActionPayload(b, keys[signerId].privateJwk);
+          blocks.push(await mineBlock(b));
+        }
 
-        const issueTemplate = {
-          index: 1,
-          prevHash: b0.hash,
-          timestamp: '2026-12-15T09:05:00Z',
+        // Seed KYC_VERIFY for everyone EXCEPT buyer_c (QuickBazaar starts Pending!)
+        const seedKycParties = [
+          { id: 'seller',   rating: '',  ts: '2026-12-15T09:01:00Z' },
+          { id: 'buyer',    rating: 'A', ts: '2026-12-15T09:02:00Z' },
+          { id: 'buyer_b',  rating: 'B', ts: '2026-12-15T09:03:00Z' },
+          { id: 'lender_a', rating: '',  ts: '2026-12-15T09:04:00Z' },
+          { id: 'lender_b', rating: '',  ts: '2026-12-15T09:05:00Z' }
+        ];
+        for (const item of seedKycParties) {
+          const kycHash = await computeKycHash(records[item.id]);
+          await appendSeedBlock({
+            action: 'KYC_VERIFY',
+            invoiceNo: '',
+            actorId: 'kyc_officer',
+            actor: 'Compliance Officer',
+            kycPartyId: item.id,
+            kycHash,
+            rating: item.rating,
+            amount: 0,
+            terms: 0,
+            baseRate: 0,
+            spread: 0,
+            effectiveRate: 0,
+            fingerprint: kycHash.slice(0, 16)
+          }, 'kyc_officer', item.ts);
+        }
+
+        // Seed INV-101: Sharma Textiles -> Metro Retail (A), ₹2,00,000, 60d; Buyer chooses Lender A (9.5% base) -> ₹1,96,877
+        const salt101 = 'seed101';
+        const fp101 = await computeInvoiceFingerprint('INV-101', 'seller', 'buyer', 200000, 60, salt101);
+
+        await appendSeedBlock({
           action: 'ISSUE',
           invoiceNo: 'INV-101',
           actorId: 'seller',
           actor: 'Sharma Textiles',
-          keyFingerprint: keys.seller.keyFingerprint,
+          buyerId: 'buyer',
           amount: 200000,
           terms: 60,
-          rate: 0,
-          fingerprint: fp101
-        };
-        issueTemplate.signature = await signActionPayload(issueTemplate, keys.seller.privateJwk);
-        const b1 = await mineBlock(issueTemplate);
-        blocks.push(b1);
+          baseRate: 0,
+          spread: 0,
+          effectiveRate: 0,
+          fingerprint: fp101,
+          salt: salt101
+        }, 'seller', '2026-12-15T09:06:00Z');
 
-        const acceptTemplate = {
-          index: 2,
-          prevHash: b1.hash,
-          timestamp: '2026-12-15T09:10:00Z',
+        await appendSeedBlock({
           action: 'ACCEPT',
           invoiceNo: 'INV-101',
           actorId: 'buyer',
           actor: 'Metro Retail',
-          keyFingerprint: keys.buyer.keyFingerprint,
+          buyerId: 'buyer',
+          nominatedLenderId: 'lender_a',
           amount: 200000,
           terms: 60,
-          rate: 0,
+          baseRate: 0,
+          spread: 0,
+          effectiveRate: 0,
           fingerprint: fp101
-        };
-        acceptTemplate.signature = await signActionPayload(acceptTemplate, keys.buyer.privateJwk);
-        const b2 = await mineBlock(acceptTemplate);
-        blocks.push(b2);
+        }, 'buyer', '2026-12-15T09:07:00Z');
 
-        const payout101 = computePayout(200000, 12, 60); // 196055
-        const financeTemplate = {
-          index: 3,
-          prevHash: b2.hash,
-          timestamp: '2026-12-15T09:15:00Z',
+        const base101 = LENDER_BASE_RATES.lender_a; // 9.5%
+        const adv101 = computeAdvance(200000, base101, 60); // 1,96,877
+        await appendSeedBlock({
           action: 'FINANCE',
           invoiceNo: 'INV-101',
           actorId: 'lender_a',
           actor: 'Lender A',
-          keyFingerprint: keys.lender_a.keyFingerprint,
-          amount: payout101,
+          buyerId: 'buyer',
+          amount: adv101,
           terms: 60,
-          rate: 12,
+          baseRate: base101,
+          spread: 0,
+          effectiveRate: base101,
           fingerprint: fp101
-        };
-        financeTemplate.signature = await signActionPayload(financeTemplate, keys.lender_a.privateJwk);
-        const b3 = await mineBlock(financeTemplate);
-        blocks.push(b3);
+        }, 'lender_a', '2026-12-15T09:08:00Z');
 
         return blocks;
       }
@@ -2267,17 +2956,333 @@
         try {
           localStorage.setItem(CHAIN_STORAGE_KEY, JSON.stringify(chain));
           localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify(simKeys));
+          localStorage.setItem(KYC_STORAGE_KEY, JSON.stringify(kycRecords));
           localStorage.setItem(REJECTIONS_STORAGE_KEY, JSON.stringify(rejections));
         } catch (e) {}
       }
 
       // =========================================================================
-      // 4. UI RENDERING & EVENT HANDLERS
+      // 5. PASSPORT PAYLOAD, QR CODE & VERIFICATION ENGINE (Feature 3 & 4)
+      // =========================================================================
+      function buildPassportObject(inv, kycState) {
+        const registry = getGenesisRegistry(chain);
+        const keyMap = {};
+        const headHash = chain.length ? chain[chain.length - 1].hash : '';
+
+        const events = inv.events.map((ev) => {
+          const reg = registry.find((r) => r.id === ev.actorId);
+          if (reg && !keyMap[ev.actorId]) {
+            keyMap[ev.actorId] = reg.rawPublicB64u || (simKeys[ev.actorId] ? simKeys[ev.actorId].rawPublicB64u : '');
+          }
+          return {
+            t: ev.action,
+            a: ev.actorId,
+            an: ev.actor,
+            bi: ev.blockIndex,
+            bh: ev.blockHash,
+            ph: ev.prevHash,
+            ts: ev.timestamp,
+            m: ev.amount,
+            br: ev.baseRate,
+            sp: ev.spread,
+            er: ev.effectiveRate,
+            nl: ev.nominatedLenderId || '',
+            s: ev.signature,
+            pk: ev.keyFingerprint
+          };
+        });
+
+        return {
+          v: 1,
+          mode: 'full',
+          p: inv.passportId,
+          fp: inv.fingerprint,
+          g: chain.length ? chain[0].hash : '',
+          head: headHash,
+          inv: {
+            no: inv.invoiceNo,
+            s: inv.sellerId,
+            sn: inv.sellerName,
+            b: inv.buyerId,
+            bn: inv.buyerName,
+            br: inv.buyerRating,
+            amt: inv.faceValue,
+            t: inv.terms,
+            salt: inv.salt,
+            st: inv.status,
+            h: inv.holderName,
+            nl: inv.nominatedLenderName || 'Not yet chosen',
+            er: inv.effectiveRate
+          },
+          kyc: {
+            seller: kycState.seller ? kycState.seller.status : 'PENDING',
+            buyer: kycState[inv.buyerId] ? kycState[inv.buyerId].status : 'PENDING',
+            lender: inv.financedById && kycState[inv.financedById] ? kycState[inv.financedById].status : 'N/A'
+          },
+          k: keyMap,
+          ev: events
+        };
+      }
+
+      function buildCompactQrPayload(passportObj) {
+        // Minimal payload for QR capacity (keep only fields needed for fingerprint, signatures, and hashes)
+        const fullCompact = {
+          v: 1,
+          m: 'f',
+          p: passportObj.p,
+          g: passportObj.g,
+          i: {
+            n: passportObj.inv.no,
+            s: passportObj.inv.s,
+            b: passportObj.inv.b,
+            a: passportObj.inv.amt,
+            t: passportObj.inv.t,
+            x: passportObj.inv.salt
+          },
+          k: passportObj.k,
+          e: passportObj.ev.map((ev) => ({
+            t: ev.t,
+            a: ev.a,
+            m: ev.m,
+            br: ev.br,
+            sp: ev.sp,
+            er: ev.er,
+            nl: ev.nl || '',
+            ts: ev.ts,
+            ph: ev.ph,
+            bh: ev.bh,
+            s: ev.s
+          }))
+        };
+        const baseUrl = window.location.href.split('#')[0];
+        const encodedFull = utf8ToBase64Url(JSON.stringify(fullCompact));
+        const fullUrl = `${baseUrl}#verify=${encodedFull}`;
+
+        // QR Version 40 Binary capacity: M <= 2331 bytes, L <= 2953 bytes
+        if (fullUrl.length <= 2331) {
+          return { url: fullUrl, ecLevel: 'M', mode: 'full', byteLen: fullUrl.length };
+        }
+        if (fullUrl.length <= 2953) {
+          return { url: fullUrl, ecLevel: 'L', mode: 'full', byteLen: fullUrl.length };
+        }
+
+        // Hash-only QR fallback
+        const hashOnly = {
+          v: 1,
+          m: 'h',
+          p: passportObj.p,
+          g: passportObj.g,
+          fp: passportObj.fp,
+          hd: passportObj.head,
+          hs: passportObj.ev.map((ev) => ({ bi: ev.bi, bh: ev.bh }))
+        };
+        const hashUrl = `${baseUrl}#verify=${utf8ToBase64Url(JSON.stringify(hashOnly))}`;
+        return { url: hashUrl, ecLevel: 'M', mode: 'hash-only', byteLen: hashUrl.length };
+      }
+
+      function renderQrSvg(urlText, preferredEc) {
+        if (typeof qrcode !== 'function') {
+          return { svg: '<div style="padding:12px;color:#991b1b;">QR library not loaded.</div>', ecUsed: 'N/A' };
+        }
+        const tryOrder = preferredEc === 'M' ? ['M', 'L'] : ['L'];
+        for (const ec of tryOrder) {
+          try {
+            const qr = qrcode(0, ec);
+            qr.addData(urlText, 'Byte');
+            qr.make();
+            return {
+              svg: qr.createSvgTag({ cellSize: 3, margin: 8, scalable: true, title: 'VAJAS Invoice Passport QR' }),
+              ecUsed: ec
+            };
+          } catch (e) {}
+        }
+        return { svg: '<div style="padding:12px;color:#991b1b;">Payload too large for QR.</div>', ecUsed: 'ERR' };
+      }
+
+      // Verify either a QR payload (#verify=...) OR a downloaded Signed Invoice JSON
+      async function verifyPassportInput(rawInput) {
+        const trimmed = (rawInput || '').trim();
+        if (!trimmed) {
+          return { status: 'altered', headline: 'No payload provided', details: ['Paste a #verify=... URL, base64url payload, or Signed Invoice JSON.'], localMatch: 'not available' };
+        }
+
+        let data = null;
+        try {
+          if (trimmed.startsWith('{')) {
+            data = JSON.parse(trimmed);
+          } else {
+            const hashIdx = trimmed.indexOf('#verify=');
+            const b64Part = hashIdx >= 0 ? trimmed.slice(hashIdx + 8) : trimmed;
+            data = JSON.parse(base64UrlToUtf8(b64Part));
+          }
+        } catch (e) {
+          return {
+            status: 'altered',
+            headline: 'Passport altered',
+            details: ['Could not decode passport payload (corrupted base64url or JSON).'],
+            localMatch: chain.length ? 'no' : 'not available'
+          };
+        }
+
+        const hasLocalChain = Array.isArray(chain) && chain.length > 0;
+        const registry = getGenesisRegistry(chain);
+
+        // Handle hash-only QR fallback
+        if (data.m === 'h' || data.mode === 'hash-only') {
+          const hashes = data.hs || [];
+          let chainMatchText = 'not available';
+          if (hasLocalChain) {
+            const allMatch = hashes.every((item) => {
+              const b = chain[item.bi];
+              return b && b.hash === item.bh;
+            });
+            chainMatchText = allMatch ? 'yes' : 'no';
+          }
+          if (chainMatchText === 'no') {
+            return {
+              status: 'altered',
+              headline: 'Passport altered',
+              details: ['Hash-only QR block hashes do not match this browser\'s chain.'],
+              localMatch: 'no',
+              passportId: data.p
+            };
+          }
+          return {
+            status: 'partial',
+            headline: 'Cannot fully verify here',
+            details: [
+              'This is a hash-only QR fallback (full signatures exceeded QR capacity).',
+              chainMatchText === 'yes'
+                ? 'Block hashes match this browser\'s local chain, but embedded signatures are not included in this QR.'
+                : 'No local chain in this browser to compare hashes against. Paste the downloaded Signed Invoice JSON to verify offline signatures.'
+            ],
+            localMatch: chainMatchText,
+            passportId: data.p
+          };
+        }
+
+        // Normalize full compact QR ('i','e','k') or downloaded JSON ('inv','ev','k')
+        const isCompactQr = Boolean(data.i && data.e);
+        const invInfo = isCompactQr
+          ? { no: data.i.n, s: data.i.s, b: data.i.b, amt: data.i.a, t: data.i.t, salt: data.i.x }
+          : (data.inv || {});
+        const keyMap = data.k || {};
+        const events = isCompactQr ? data.e : (data.ev || []);
+        const passportId = data.p;
+
+        if (!invInfo.no || !Array.isArray(events) || events.length === 0) {
+          return {
+            status: 'altered',
+            headline: 'Passport altered',
+            details: ['Missing invoice fields or signed events in passport payload.'],
+            localMatch: hasLocalChain ? 'no' : 'not available'
+          };
+        }
+
+        // Step (a): Recompute fingerprint and match passport ID
+        const recomputedFp = await computeInvoiceFingerprint(invInfo.no, invInfo.s, invInfo.b, invInfo.amt, invInfo.t, invInfo.salt);
+        const recomputedPassportId = formatPassportId(recomputedFp);
+        const fpMatches = recomputedPassportId === passportId;
+        if (!fpMatches) {
+          return {
+            status: 'altered',
+            headline: 'Passport altered',
+            details: [`Fingerprint mismatch: recomputed ID ${recomputedPassportId} does not match claimed ${passportId}.`],
+            localMatch: hasLocalChain ? 'no' : 'not available',
+            passportId
+          };
+        }
+
+        // Step (b): Verify every event's signature with the embedded P-256 public key over canonicalActionPayload
+        const eventChecks = [];
+        for (let idx = 0; idx < events.length; idx++) {
+          const ev = events[idx];
+          const rawPub = keyMap[ev.a];
+          const canonicalBlockShape = {
+            action: ev.t,
+            invoiceNo: invInfo.no,
+            actorId: ev.a,
+            buyerId: invInfo.b,
+            nominatedLenderId: ev.nl || '',
+            kycPartyId: '',
+            kycHash: '',
+            rating: '',
+            amount: Number(ev.m),
+            terms: Number(invInfo.t),
+            baseRate: Number(ev.br || 0),
+            spread: Number(ev.sp || 0),
+            effectiveRate: Number(ev.er || 0),
+            fingerprint: recomputedFp,
+            timestamp: ev.ts,
+            prevHash: ev.ph
+          };
+          const sigOk = await verifySignatureWithRaw(canonicalBlockShape, rawPub, ev.s);
+          eventChecks.push({
+            step: idx + 1,
+            action: ev.t,
+            actorId: ev.a,
+            blockHash: ev.bh,
+            sigOk
+          });
+        }
+
+        const allSigsOk = eventChecks.every((c) => c.sigOk);
+
+        // Step (c): Compare against this browser's chain if available and same origin genesis
+        let localMatch = 'not available';
+        if (hasLocalChain && (!data.g || chain[0].hash === data.g)) {
+          const matchingChainBlocks = chain.filter((b) => b.fingerprint === recomputedFp);
+          if (matchingChainBlocks.length === 0) {
+            localMatch = 'not available';
+          } else {
+            const matchesBlocks = events.every((ev) => {
+              const chainBlock = chain.find((b) => b.hash === ev.bh);
+              const reg = registry.find((r) => r.id === ev.a);
+              return Boolean(chainBlock && reg && reg.rawPublicB64u === keyMap[ev.a]);
+            });
+            localMatch = matchesBlocks ? 'yes' : 'no';
+          }
+        }
+
+        if (!allSigsOk || localMatch === 'no') {
+          const details = [];
+          eventChecks.filter((c) => !c.sigOk).forEach((c) => {
+            details.push(`Event ${c.step} (${c.action} by ${c.actorId}) failed ECDSA P-256 signature verification.`);
+          });
+          if (localMatch === 'no') {
+            details.push('Block hashes or public keys do not match the chain stored in this browser.');
+          }
+          return {
+            status: 'altered',
+            headline: 'Passport altered',
+            details,
+            localMatch,
+            passportId,
+            invInfo,
+            eventChecks
+          };
+        }
+
+        return {
+          status: 'authentic',
+          headline: 'Passport authentic',
+          details: [
+            `Fingerprint verified (${recomputedPassportId}).`,
+            `All ${eventChecks.length} signed event(s) passed ECDSA P-256 verification with embedded public keys.`
+          ],
+          localMatch,
+          passportId,
+          invInfo,
+          eventChecks
+        };
+      }
+
+      // =========================================================================
+      // 6. UI RENDERING
       // =========================================================================
       function showAlert(msg, isInfo = false) {
         const box = document.getElementById('actionAlert');
-        const txt = document.getElementById('actionAlertText');
-        txt.textContent = msg;
+        document.getElementById('actionAlertText').textContent = msg;
         box.classList.toggle('info', isInfo);
         box.classList.add('visible');
       }
@@ -2287,16 +3292,21 @@
       }
 
       function showLoginError(msg) {
-        const box = document.getElementById('loginAlert');
         document.getElementById('loginAlertText').textContent = msg;
-        box.classList.add('visible');
+        document.getElementById('loginAlert').classList.add('visible');
       }
 
       function hideLoginError() {
         document.getElementById('loginAlert').classList.remove('visible');
       }
 
-      function renderAuthView() {
+      function kycBadgeMeta(status) {
+        if (status === 'VERIFIED') return { cls: 'status-valid', label: 'KYC: Verified' };
+        if (status === 'REJECTED') return { cls: 'status-broken', label: 'KYC: Rejected' };
+        return { cls: 'status-untrusted', label: 'KYC: Pending' };
+      }
+
+      function renderAuthView(kycState) {
         const loginSection = document.getElementById('loginSection');
         const workspace = document.getElementById('appWorkspace');
         const sessionBar = document.getElementById('sessionBar');
@@ -2315,6 +3325,16 @@
         document.getElementById('sessionPartyName').textContent = currentSession.name;
         document.getElementById('sessionRoleBadge').textContent = `Role: ${currentSession.roleLabel}`;
         document.getElementById('quickSwitchSelect').value = currentSession.id;
+
+        const kycBadge = document.getElementById('sessionKycBadge');
+        if (kycState && kycState[currentSession.id]) {
+          const meta = kycBadgeMeta(kycState[currentSession.id].status);
+          kycBadge.className = `status-pill ${meta.cls}`;
+          kycBadge.textContent = meta.label;
+        } else {
+          kycBadge.className = 'status-pill status-neutral';
+          kycBadge.textContent = currentSession.role === 'kyc_officer' ? 'KYC: Officer' : 'KYC: N/A (Read-only)';
+        }
         return true;
       }
 
@@ -2340,7 +3360,7 @@
         }).join('');
       }
 
-      function renderBalances(balances, isValid) {
+      function renderBalances(balances, kycState, isValid) {
         const grid = document.getElementById('balancesGrid');
         const note = document.getElementById('balancesIntegrityNote');
         const total = Object.values(balances).reduce((a, b) => a + b, 0);
@@ -2350,7 +3370,7 @@
           : `Untrusted chain · Total: ${formatINR(total)}`;
         note.className = `status-pill ${isValid ? 'status-valid' : 'status-broken'}`;
 
-        grid.innerHTML = ACTING_PARTIES.map((p) => {
+        grid.innerHTML = FINANCIAL_PARTIES.map((p) => {
           const current = balances[p.id];
           const delta = current - INITIAL_BALANCES[p.id];
           const deltaText = delta === 0
@@ -2359,30 +3379,114 @@
           const deltaClass = delta > 0 ? 'delta-pos' : delta < 0 ? 'delta-neg' : '';
           const isMe = currentSession && currentSession.id === p.id;
           const fp = simKeys[p.id] ? simKeys[p.id].keyFingerprint : '—';
+          const kInfo = kycState[p.id] || { status: 'PENDING', rating: '' };
+          const kMeta = kycBadgeMeta(kInfo.status);
+          const ratingLabel = p.role === 'buyer' ? ` · Rating ${kInfo.rating || '—'}` : '';
 
           return `
             <article class="balance-card ${isMe ? 'active-party' : ''}">
               <div class="balance-top">
                 <span class="party-name">${escapeHtml(p.name)}</span>
-                <span class="role-tag">${isMe ? 'You · ' + escapeHtml(p.roleLabel) : escapeHtml(p.roleLabel)}</span>
+                <span class="role-tag">${isMe ? 'You · ' + escapeHtml(p.roleLabel) : escapeHtml(p.roleLabel)}${escapeHtml(ratingLabel)}</span>
               </div>
               <div class="balance-amount num">${formatINR(current)}</div>
-              <div class="balance-delta num ${deltaClass}">${escapeHtml(deltaText)} · <span class="mono">pk:${escapeHtml(fp)}</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <span class="balance-delta num ${deltaClass}">${escapeHtml(deltaText)} · <span class="mono">pk:${escapeHtml(fp)}</span></span>
+                <span class="status-pill ${kMeta.cls}">${escapeHtml(kMeta.label)}</span>
+              </div>
             </article>
           `;
         }).join('');
       }
 
-      function renderRoleControls() {
+      async function renderKycPanel(kycState) {
+        const isOfficer = currentSession.role === 'kyc_officer';
+        const pill = document.getElementById('kycRoleNoticePill');
+        const note = document.getElementById('kycNonOfficerNote');
+        const grid = document.getElementById('kycPanelGrid');
+
+        pill.textContent = isOfficer ? 'Officer Mode: Verify / Reject Enabled' : 'Read-Only KYC View';
+        pill.className = `status-pill ${isOfficer ? 'status-valid' : 'status-neutral'}`;
+
+        if (isOfficer) {
+          note.classList.add('hidden');
+        } else {
+          note.textContent = 'Only the Compliance Officer can verify or reject KYC. All other roles can view statuses and hash verification.';
+          note.classList.remove('hidden');
+        }
+
+        const cardsHtml = await Promise.all(FINANCIAL_PARTIES.map(async (p) => {
+          const rec = kycRecords[p.id] || defaultKycRecords()[p.id];
+          const state = kycState[p.id] || { status: 'PENDING', kycHash: null, rating: '' };
+          const meta = kycBadgeMeta(state.status);
+          const localHash = await computeKycHash(rec);
+          const hashMatchText = !state.kycHash
+            ? 'No on-chain KYC block yet (Pending)'
+            : (state.kycHash === localHash ? 'Yes' : 'No (off-chain record modified)');
+
+          const ratingSelector = p.role === 'buyer'
+            ? `<div class="field" style="margin-top:4px;">
+                 <label for="kycRating-${p.id}">Credit Rating (signed in KYC_VERIFY)</label>
+                 <select id="kycRating-${p.id}" class="input" ${isOfficer ? '' : 'disabled'}>
+                   <option value="A" ${(state.rating || rec.rating) === 'A' ? 'selected' : ''}>Rating A (+0% spread)</option>
+                   <option value="B" ${(state.rating || rec.rating) === 'B' ? 'selected' : ''}>Rating B (+3% spread)</option>
+                   <option value="C" ${(state.rating || rec.rating) === 'C' ? 'selected' : ''}>Rating C (+6% spread)</option>
+                 </select>
+               </div>`
+            : '';
+
+          const actionButtons = isOfficer
+            ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                 <button class="btn btn-valid" style="flex:1;" type="button" data-kyc-action="KYC_VERIFY" data-party="${p.id}">Verify KYC</button>
+                 <button class="btn btn-danger-outline" style="flex:1;" type="button" data-kyc-action="KYC_REJECT" data-party="${p.id}">Reject KYC</button>
+               </div>`
+            : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                 <button class="btn btn-locked" style="flex:1;" type="button" data-kyc-forced="KYC_VERIFY" data-party="${p.id}">Force Verify (tests ledger R12)</button>
+               </div>`;
+
+          return `
+            <article class="kyc-card">
+              <div class="balance-top">
+                <strong>${escapeHtml(p.name)}</strong>
+                <span class="status-pill ${meta.cls}">${escapeHtml(meta.label)}</span>
+              </div>
+              <div class="kyc-fields-grid">
+                <div><span class="fact-label">Legal Name</span><strong>${escapeHtml(rec.legalName)}</strong></div>
+                <div><span class="fact-label">Entity Type</span><strong>${escapeHtml(rec.entityType)}</strong></div>
+                <div><span class="fact-label">Reg ID (Mock)</span><strong class="mono">${escapeHtml(rec.registrationId)}</strong></div>
+                <div><span class="fact-label">Tax ID (Mock)</span><strong class="mono">${escapeHtml(rec.taxId)}</strong></div>
+                <div><span class="fact-label">City</span><strong>${escapeHtml(rec.city)}</strong></div>
+                <div><span class="fact-label">Record matches on-chain hash</span><strong>${escapeHtml(hashMatchText)}</strong></div>
+              </div>
+              ${ratingSelector}
+              ${actionButtons}
+            </article>
+          `;
+        }));
+
+        grid.innerHTML = cardsHtml.join('');
+      }
+
+      function renderRoleControls(kycState) {
         const isSeller = currentSession.role === 'seller';
         const issueBtn = document.getElementById('issueBtn');
         const issueNote = document.getElementById('issueFormNote');
         const forgeryBtn = document.getElementById('forgeryAttemptBtn');
         const wrongRoleBtn = document.getElementById('wrongRoleAttemptBtn');
 
-        ['invNoInput', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
+        ['invNoInput', 'invBuyerSelect', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
           document.getElementById(id).disabled = !isSeller;
         });
+
+        // Update buyer options with live KYC status and rating
+        const buyerSelect = document.getElementById('invBuyerSelect');
+        const prevBuyer = buyerSelect.value || 'buyer';
+        buyerSelect.innerHTML = ['buyer', 'buyer_b', 'buyer_c'].map((bid) => {
+          const p = FINANCIAL_PARTIES.find((x) => x.id === bid);
+          const k = kycState[bid] || { status: 'PENDING', rating: 'C' };
+          return `<option value="${bid}">${escapeHtml(p.name)} (Rating ${escapeHtml(k.rating)} · KYC ${escapeHtml(k.status)})</option>`;
+        }).join('');
+        buyerSelect.value = prevBuyer;
 
         if (isSeller) {
           issueBtn.disabled = false;
@@ -2405,11 +3509,44 @@
             ? 'try Issue as Buyer'
             : currentSession.role === 'lender'
               ? 'try Accept as Lender'
-              : 'try Issue as Auditor';
+              : currentSession.role === 'kyc_officer'
+                ? 'try Issue as Officer'
+                : 'try Issue as Auditor';
         wrongRoleBtn.textContent = `Wrong role attempt (${wrongActionLabel})`;
       }
 
-      function renderInvoices(invoices) {
+      function updateRatePreview(kycState) {
+        const activeKyc = kycState || replayLedger(chain).kycState;
+        const buyerId = document.getElementById('invBuyerSelect').value || 'buyer';
+        const buyerMeta = FINANCIAL_PARTIES.find((p) => p.id === buyerId) || FINANCIAL_PARTIES[1];
+        const buyerKyc = activeKyc[buyerId] || { rating: 'A', status: 'PENDING' };
+        const rating = buyerKyc.rating || 'A';
+        const spread = RATING_SPREADS[rating] ?? 0;
+
+        const lenderId = document.getElementById('previewLenderSelect').value || 'lender_a';
+        const baseRate = LENDER_BASE_RATES[lenderId] || 9.5;
+        const amt = Number(document.getElementById('invAmountInput').value) || 200000;
+        const terms = Number(document.getElementById('invTermsSelect').value) || 60;
+        const effRate = baseRate + spread;
+        const advance = computeAdvance(amt, effRate, terms);
+        const gain = Math.max(0, Math.round(amt) - advance);
+
+        const advA = computeAdvance(amt, LENDER_BASE_RATES.lender_a + spread, terms);
+        const advB = computeAdvance(amt, LENDER_BASE_RATES.lender_b + spread, terms);
+
+        document.getElementById('rateBuyerContext').textContent =
+          `Buyer: ${buyerMeta.name} (Rating ${rating}, KYC ${buyerKyc.status}) · Lender A advance ${formatINR(advA)} vs Lender B ${formatINR(advB)}`;
+
+        document.getElementById('rateBreakdown').innerHTML = `
+          <div class="rate-chip"><span>${escapeHtml(getLenderName(lenderId))} base</span><strong>${baseRate}% p.a.</strong></div>
+          <div class="rate-chip"><span>Rating ${escapeHtml(rating)} spread</span><strong>+${spread}%</strong></div>
+          <div class="rate-chip"><span>Effective rate</span><strong>${effRate}% p.a.</strong></div>
+          <div class="rate-chip"><span>Advance paid</span><strong>${formatINR(advance)}</strong></div>
+          <div class="rate-chip"><span>Lender gain</span><strong>${formatINR(gain)}</strong></div>
+        `;
+      }
+
+      function renderInvoices(invoices, kycState) {
         const list = document.getElementById('invoiceList');
         if (invoices.length === 0) {
           list.innerHTML = `<div class="surface-card" style="text-align:center;color:var(--text-soft);">No invoices on chain yet.</div>`;
@@ -2421,10 +3558,12 @@
 
         list.innerHTML = invoices.map((inv) => {
           let pillClass = 'status-neutral';
-          let statusLabel = 'Issued (Awaiting Buyer)';
+          let statusLabel = 'Issued (Awaiting Buyer Choice)';
           if (inv.status === 'ACCEPTED') {
             pillClass = 'status-untrusted';
-            statusLabel = 'Accepted · Ready to Finance';
+            statusLabel = inv.nominatedLenderId === 'none'
+              ? 'Accepted · Direct Pay Only'
+              : `Accepted · Chosen: ${inv.nominatedLenderName}`;
           } else if (inv.status === 'FINANCED') {
             pillClass = 'status-valid';
             statusLabel = `Financed by ${inv.financedByName}`;
@@ -2433,50 +3572,102 @@
             statusLabel = `Settled · Paid to ${inv.holderName}`;
           }
 
-          const rateVal = Number(document.getElementById('discountRateInput').value || 12);
-          const payoutText = inv.payoutAmount !== null
-            ? `Seller received ${formatINR(inv.payoutAmount)} now (${inv.discountRate}% p.a.)`
-            : `Est. advance at ${rateVal}%: ${formatINR(computePayout(inv.faceValue, rateVal, inv.terms))}`;
+          const liveBuyerKyc = kycState[inv.buyerId] || { rating: inv.buyerRating || 'A', status: 'PENDING' };
+          const liveRating = liveBuyerKyc.rating || 'A';
+          const liveSpread = RATING_SPREADS[liveRating] ?? 0;
 
-          // Build ONLY the logged-in party's own action buttons + explicit reason note for hidden roles
+          const effA = LENDER_BASE_RATES.lender_a + liveSpread;
+          const effB = LENDER_BASE_RATES.lender_b + liveSpread;
+          const advA = computeAdvance(inv.faceValue, effA, inv.terms);
+          const advB = computeAdvance(inv.faceValue, effB, inv.terms);
+
+          const targetLenderId = inv.nominatedLenderId && inv.nominatedLenderId !== 'none'
+            ? inv.nominatedLenderId
+            : (role === 'lender' ? userId : 'lender_a');
+          const previewBase = LENDER_BASE_RATES[targetLenderId] || 9.5;
+          const previewEff = previewBase + liveSpread;
+          const previewAdv = computeAdvance(inv.faceValue, previewEff, inv.terms);
+
+          const rateSummary = inv.effectiveRate !== null
+            ? `Effective ${inv.effectiveRate}% (Base ${inv.baseRate}% + ${inv.spread}% for Rating ${liveRating})`
+            : (inv.status === 'ACCEPTED' && inv.nominatedLenderId === 'none'
+              ? `Direct Pay Only (${formatINR(inv.faceValue)} on due date)`
+              : inv.status === 'ACCEPTED'
+                ? `${inv.nominatedLenderName} (${previewBase}% + ${liveSpread}% = ${previewEff}% -> ${formatINR(previewAdv)})`
+                : `Rating ${liveRating} (+${liveSpread}%): Lender A ${effA}% (${formatINR(advA)}) · Lender B ${effB}% (${formatINR(advB)})`);
+
+          const payoutText = inv.payoutAmount !== null
+            ? `Seller received ${formatINR(inv.payoutAmount)} now`
+            : (inv.nominatedLenderId === 'none'
+              ? `No early financing requested by ${inv.buyerName}`
+              : `Chosen financier: ${inv.nominatedLenderName || 'Buyer picks on Accept'}`);
+
           let actionsHtml = '';
           let restrictionNote = '';
 
           if (role === 'buyer') {
+            const isOwnBuyer = userId === inv.buyerId;
             const canAccept = inv.status === 'ISSUED';
             const canPay = inv.status !== 'SETTLED';
+            const lenderPickerHtml = canAccept ? `
+              <select class="input" data-lender-select="${escapeHtml(inv.invoiceNo)}" aria-label="Choose lender to finance ${escapeHtml(inv.invoiceNo)}" style="flex:1 1 260px;" ${isOwnBuyer ? '' : 'disabled'}>
+                <option value="lender_a">Lender A — ${effA}% eff. (${formatINR(advA)} advance)</option>
+                <option value="lender_b">Lender B — ${effB}% eff. (${formatINR(advB)} advance)</option>
+                <option value="none">Direct Pay Only (No lender financing)</option>
+              </select>
+            ` : '';
             actionsHtml = `
               ${canAccept
-                ? `<button class="btn btn-primary" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">Accept as Metro Retail</button>`
-                : `<button class="btn btn-locked" type="button" disabled>Accepted (${inv.status === 'ISSUED' ? 'pending' : 'already accepted'})</button>`}
-              <button class="btn ${canPay ? 'btn-valid' : 'btn-locked'}" type="button" data-action="settle" data-inv="${escapeHtml(inv.invoiceNo)}">
-                ${canPay ? `Pay ${formatINR(inv.faceValue)} to ${escapeHtml(inv.holderName)}` : 'Settled (Closed — R6)'}
+                ? `${lenderPickerHtml}<button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Accept &amp; Choose Lender' : 'Accept (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
+                : `<button class="btn btn-locked" type="button" disabled>Accepted (${escapeHtml(inv.nominatedLenderName || 'Done')})</button>`}
+              <button class="btn ${canPay && isOwnBuyer ? 'btn-valid' : 'btn-locked'}" type="button" data-action="settle" data-inv="${escapeHtml(inv.invoiceNo)}">
+                ${!canPay ? 'Settled (Closed — R6)' : (isOwnBuyer ? `Pay ${formatINR(inv.faceValue)} to ${escapeHtml(inv.holderName)}` : `Pay (${escapeHtml(inv.buyerName)} only)`)}
               </button>
             `;
-            restrictionNote = 'Buyer actions shown (Accept & Pay). Issue belongs to Seller; Finance belongs to Lenders.';
+            restrictionNote = isOwnBuyer
+              ? `You are ${inv.buyerName} (this invoice's buyer). Compare Lender A (9.5% base) vs Lender B (11% base) and nominate who may finance.`
+              : `Viewing as ${currentSession.name}. Only ${inv.buyerName} can accept, nominate lender, or pay this invoice (Rule R10).`;
           } else if (role === 'lender') {
             const lenderLabel = userId === 'lender_b' ? 'Lender B' : 'Lender A';
+            const myBase = LENDER_BASE_RATES[userId] || 9.5;
+            const myEff = myBase + liveSpread;
+            const isNominatedForMe = inv.status === 'ACCEPTED' && inv.nominatedLenderId === userId;
             actionsHtml = `
-              <button class="btn btn-primary" type="button" data-action="finance" data-inv="${escapeHtml(inv.invoiceNo)}">
-                Finance as ${escapeHtml(lenderLabel)}
+              <button class="btn ${isNominatedForMe ? 'btn-primary' : 'btn-locked'}" type="button" data-action="finance" data-inv="${escapeHtml(inv.invoiceNo)}">
+                Finance as ${escapeHtml(lenderLabel)} (${myEff}%)
               </button>
             `;
-            restrictionNote = `Lender actions shown (${lenderLabel}). Issue belongs to Seller; Accept & Pay belong to Buyer.`;
+            if (inv.status === 'ISSUED') {
+              restrictionNote = `Awaiting ${inv.buyerName}'s acceptance and lender selection (Rules R2 / R13).`;
+            } else if (inv.status === 'ACCEPTED') {
+              restrictionNote = isNominatedForMe
+                ? `${inv.buyerName} nominated you (${lenderLabel}) at ${myEff}% effective! Ready to disburse.`
+                : `Blocked (R13): ${inv.buyerName} chose ${inv.nominatedLenderName}. Clicking demonstrates R13 rejection.`;
+            } else if (inv.status === 'FINANCED') {
+              restrictionNote = `Already financed by ${inv.financedByName}. Clicking demonstrates double-financing rejection (R3).`;
+            } else {
+              restrictionNote = `Settled & closed (R6).`;
+            }
           } else if (role === 'seller') {
-            restrictionNote = 'Seller view: you can issue new invoices above. Accept & Pay are Buyer-only; Finance is Lender-only.';
+            restrictionNote = `Seller view: ${inv.buyerName} accepts & picks the lender (R10/R13); only the buyer-chosen lender finances.`;
+          } else if (role === 'kyc_officer') {
+            restrictionNote = 'Compliance Officer view: use the KYC panel above to verify/reject parties.';
           } else {
-            restrictionNote = 'Auditor view (read-only): no transaction buttons available. Use "Run validity check" below.';
+            restrictionNote = 'Auditor view (read-only): no transaction buttons. Passport, JSON, Print & Validity Check are available.';
           }
 
           return `
             <article class="invoice-slip">
               <div class="slip-header">
                 <div class="slip-top-row">
-                  <span class="inv-number mono">${escapeHtml(inv.invoiceNo)}</span>
+                  <div>
+                    <span class="inv-number mono">${escapeHtml(inv.invoiceNo)}</span>
+                    <span class="action-tag mono" style="margin-left:6px;">${escapeHtml(inv.passportId)}</span>
+                  </div>
                   <span class="inv-amount num">${formatINR(inv.faceValue)}</span>
                 </div>
                 <div class="slip-meta">
-                  <span>${escapeHtml(inv.seller)} → ${escapeHtml(inv.buyer)} · ${inv.terms}d terms</span>
+                  <span>${escapeHtml(inv.sellerName)} → ${escapeHtml(inv.buyerName)} (Rating ${escapeHtml(liveRating)}) · ${inv.terms}d</span>
                   <span class="status-pill ${pillClass}">
                     <span class="status-dot"></span>
                     <span>${escapeHtml(statusLabel)}</span>
@@ -2492,8 +3683,8 @@
               <div class="slip-body">
                 <div class="slip-facts">
                   <div class="fact-box">
-                    <span class="fact-label">Cash &amp; Yield</span>
-                    <span class="fact-val num">${escapeHtml(payoutText)}</span>
+                    <span class="fact-label">Risk-Based Rate &amp; Cash</span>
+                    <span class="fact-val num">${escapeHtml(rateSummary)}<br/>${escapeHtml(payoutText)}</span>
                   </div>
                   <div class="fact-box">
                     <span class="fact-label">Current Holder (R5)</span>
@@ -2501,7 +3692,6 @@
                   </div>
                 </div>
 
-                <!-- Who must agree strip -->
                 <div>
                   <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-soft);margin-bottom:6px;">
                     Who must agree (signed milestones):
@@ -2514,17 +3704,17 @@
                     </div>
                     <div class="agree-step ${inv.acceptedSig ? 'done' : ''}">
                       <strong>${inv.acceptedSig ? '✓' : '○'} 2. Accepted</strong>
-                      <span>Buyer</span>
+                      <span>${escapeHtml(inv.buyerName)}${inv.nominatedLenderName ? ' → ' + escapeHtml(inv.nominatedLenderName) : ''}</span>
                       <span class="agree-sig mono">${inv.acceptedSig ? 'sig:' + escapeHtml(inv.acceptedSig) : 'Pending'}</span>
                     </div>
                     <div class="agree-step ${inv.financedSig ? 'done' : ''}">
                       <strong>${inv.financedSig ? '✓' : '○'} 3. Financed</strong>
-                      <span>${escapeHtml(inv.financedByName || 'Lender')}</span>
-                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : 'Optional'}</span>
+                      <span>${escapeHtml(inv.financedByName || inv.nominatedLenderName || 'Buyer-Chosen Lender')}</span>
+                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : 'Pending'}</span>
                     </div>
                     <div class="agree-step ${inv.paidSig ? 'done' : ''}">
                       <strong>${inv.paidSig ? '✓' : '○'} 4. Paid</strong>
-                      <span>Buyer</span>
+                      <span>${escapeHtml(inv.buyerName)}</span>
                       <span class="agree-sig mono">${inv.paidSig ? 'sig:' + escapeHtml(inv.paidSig) : 'Pending'}</span>
                     </div>
                   </div>
@@ -2532,10 +3722,223 @@
 
                 ${actionsHtml ? `<div class="slip-actions">${actionsHtml}</div>` : ''}
                 <div class="role-restriction-note">${escapeHtml(restrictionNote)}</div>
+
+                <div class="doc-actions">
+                  <button class="btn btn-sm" type="button" data-action="passport" data-inv="${escapeHtml(inv.invoiceNo)}">Passport &amp; QR</button>
+                  <button class="btn btn-sm" type="button" data-action="downloadJson" data-inv="${escapeHtml(inv.invoiceNo)}">Download signed invoice (JSON)</button>
+                  <button class="btn btn-sm" type="button" data-action="printDoc" data-inv="${escapeHtml(inv.invoiceNo)}">Print / save as PDF</button>
+                </div>
               </div>
             </article>
           `;
         }).join('');
+      }
+
+      function renderPassportPanel(invoices, kycState) {
+        const sec = document.getElementById('passportPanelSection');
+        const box = document.getElementById('passportPanelContent');
+        if (!activePassportInvoiceNo) {
+          sec.classList.add('hidden');
+          return;
+        }
+        const inv = invoices.find((i) => i.invoiceNo === activePassportInvoiceNo);
+        if (!inv) {
+          sec.classList.add('hidden');
+          return;
+        }
+        sec.classList.remove('hidden');
+
+        const passportObj = buildPassportObject(inv, kycState);
+        const qrData = buildCompactQrPayload(passportObj);
+        const qrRendered = renderQrSvg(qrData.url, qrData.ecLevel);
+
+        const eventsRows = inv.events.map((ev) => `
+          <tr>
+            <td class="mono">${escapeHtml(ev.action)}</td>
+            <td>${escapeHtml(ev.actor)}</td>
+            <td class="mono">#${ev.blockIndex}</td>
+            <td class="mono">${escapeHtml(ev.blockHash.slice(0, 12))}…</td>
+            <td class="mono">${escapeHtml(ev.signature.slice(0, 10))}…</td>
+            <td class="mono">pk:${escapeHtml(ev.keyFingerprint)}</td>
+          </tr>
+        `).join('');
+
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:17px;">${escapeHtml(inv.invoiceNo)} · <span class="mono">${escapeHtml(inv.passportId)}</span></strong>
+              <div class="mono" style="font-size:11.5px;color:var(--text-soft);word-break:break-all;">Fingerprint: ${escapeHtml(inv.fingerprint)}</div>
+            </div>
+            <span class="status-pill status-valid">Status: ${escapeHtml(inv.status)}</span>
+          </div>
+
+          <div class="passport-layout">
+            <div>
+              <div class="qr-box">${qrRendered.svg}</div>
+              <div style="font-size:11px;color:var(--text-soft);margin-top:6px;text-align:center;">
+                EC Level: <strong>${escapeHtml(qrRendered.ecUsed)}</strong> · Size: ${qrData.byteLen} chars (${escapeHtml(qrData.mode)})
+              </div>
+              ${qrData.mode === 'hash-only' ? `<div class="form-role-note" style="margin-top:6px;">Payload exceeded QR capacity; encoded hash-only fallback. Use Download JSON for full offline verification.</div>` : ''}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+              <div class="slip-facts">
+                <div class="fact-box">
+                  <span class="fact-label">Parties &amp; KYC</span>
+                  <span class="fact-val">${escapeHtml(inv.sellerName)} (${escapeHtml(passportObj.kyc.seller)}) → ${escapeHtml(inv.buyerName)} (${escapeHtml(passportObj.kyc.buyer)}, Rating ${escapeHtml(inv.buyerRating)})</span>
+                </div>
+                <div class="fact-box">
+                  <span class="fact-label">Value, Rate &amp; Chosen Lender</span>
+                  <span class="fact-val num">${formatINR(inv.faceValue)} · ${inv.terms}d · ${inv.effectiveRate !== null ? inv.effectiveRate + '% eff.' : 'Unfinanced'} · Chosen: ${escapeHtml(inv.nominatedLenderName || 'Pending')} · Holder: ${escapeHtml(inv.holderName)}</span>
+                </div>
+              </div>
+
+              <div class="matrix-table-wrap">
+                <table class="matrix-table">
+                  <thead>
+                    <tr><th>Event</th><th>Actor</th><th>Block</th><th>Hash</th><th>Sig</th><th>Key FP</th></tr>
+                  </thead>
+                  <tbody>${eventsRows}</tbody>
+                </table>
+              </div>
+
+              <div class="mono" style="font-size:11px;color:var(--text-soft);word-break:break-all;">
+                Chain head hash: ${escapeHtml(passportObj.head)}
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="copyPassportUrlBtn" class="btn btn-sm btn-primary" type="button">Copy Verify URL</button>
+                <button id="openVerifyFromPassportBtn" class="btn btn-sm" type="button">Test in Verify View</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-disclaimer" style="margin-top:0;">
+            The chain lives in this browser. A passport is verified by its signatures; live ownership status needs the shared network a production system would use.
+          </div>
+        `;
+
+        document.getElementById('copyPassportUrlBtn').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(qrData.url);
+            showAlert('Passport verify URL copied to clipboard.', true);
+          } catch (e) {
+            document.getElementById('verifyPasteInput').value = qrData.url;
+            document.getElementById('verifySection').classList.remove('hidden');
+            showAlert('Verify URL loaded into the Verify Passport input box.', true);
+          }
+        };
+
+        document.getElementById('openVerifyFromPassportBtn').onclick = async () => {
+          document.getElementById('verifySection').classList.remove('hidden');
+          document.getElementById('verifyPasteInput').value = qrData.url;
+          await runVerifyUi(qrData.url);
+          document.getElementById('verifySection').scrollIntoView({ behavior: 'smooth' });
+        };
+      }
+
+      function populatePrintDocument(inv, kycState) {
+        const container = document.getElementById('printDocumentContainer');
+        const passportObj = buildPassportObject(inv, kycState);
+        const qrData = buildCompactQrPayload(passportObj);
+        const qrRendered = renderQrSvg(qrData.url, qrData.ecLevel);
+        const isCompleted = inv.status === 'SETTLED';
+
+        const orderedMilestones = [
+          { action: 'ISSUE', label: '1. Issued (Seller)' },
+          { action: 'ACCEPT', label: '2. Accepted (Buyer)' },
+          { action: 'FINANCE', label: '3. Financed (Lender)' },
+          { action: 'SETTLE', label: '4. Paid (Buyer)' }
+        ];
+
+        const trailRows = orderedMilestones.map((m) => {
+          const ev = inv.events.find((e) => e.action === m.action);
+          if (!ev) {
+            return `<tr><td><strong>${escapeHtml(m.label)}</strong></td><td colspan="5"><em>Pending</em></td></tr>`;
+          }
+          return `
+            <tr>
+              <td><strong>${escapeHtml(m.label)}</strong></td>
+              <td>${escapeHtml(ev.actor)} (${escapeHtml(ev.actorId)})</td>
+              <td class="mono">${escapeHtml(ev.timestamp)}</td>
+              <td class="mono">#${ev.blockIndex}</td>
+              <td class="mono">${escapeHtml(ev.blockHash.slice(0, 18))}…</td>
+              <td class="mono">${escapeHtml(ev.signature.slice(0, 14))}… / pk:${escapeHtml(ev.keyFingerprint)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const rateText = inv.effectiveRate !== null
+          ? `Base ${inv.baseRate}% + Spread +${inv.spread}% = <strong>${inv.effectiveRate}% effective</strong> | Advance: <strong>${formatINR(inv.payoutAmount)}</strong> (Gain: ${formatINR(inv.lenderGain)})`
+          : 'Not yet financed (Advance: Pending)';
+
+        container.innerHTML = `
+          <div class="print-doc-head">
+            <div>
+              <h1 style="margin:0;font-size:18px;">VAJAS Signed Invoice Document</h1>
+              <div>Passport ID: <strong class="mono">${escapeHtml(inv.passportId)}</strong> · Invoice: <strong class="mono">${escapeHtml(inv.invoiceNo)}</strong></div>
+              <div>Document Status: <strong>${isCompleted ? 'SETTLED (COMPLETED)' : 'IN PROGRESS (' + escapeHtml(inv.status) + ')'}</strong></div>
+            </div>
+            <div class="print-qr">${qrRendered.svg}</div>
+          </div>
+
+          <div class="print-grid">
+            <div class="print-box">
+              <strong>Invoice &amp; Pricing</strong><br/>
+              Face Value: <strong>${formatINR(inv.faceValue)}</strong> · Terms: ${inv.terms} days<br/>
+              Current Holder: <strong>${escapeHtml(inv.holderName)}</strong><br/>
+              ${rateText}
+            </div>
+            <div class="print-box">
+              <strong>Parties, KYC &amp; Credit Rating</strong><br/>
+              Seller: ${escapeHtml(inv.sellerName)} (KYC: ${escapeHtml(passportObj.kyc.seller)})<br/>
+              Buyer: ${escapeHtml(inv.buyerName)} (KYC: ${escapeHtml(passportObj.kyc.buyer)}, Rating: ${escapeHtml(inv.buyerRating)})<br/>
+              Financier (Buyer's Choice): ${escapeHtml(inv.nominatedLenderName || 'Pending')} · Disbursed: ${escapeHtml(inv.financedByName || 'Pending')} (KYC: ${escapeHtml(passportObj.kyc.lender)})
+            </div>
+          </div>
+
+          <div>
+            <strong>Cryptographic Signature Trail (ECDSA P-256 + SHA-256)</strong>
+            <table class="print-table">
+              <thead>
+                <tr><th>Milestone</th><th>Signer</th><th>Timestamp</th><th>Block</th><th>Block Hash</th><th>Signature &amp; Key FP</th></tr>
+              </thead>
+              <tbody>${trailRows}</tbody>
+            </table>
+          </div>
+
+          <p style="margin-top:8px;font-size:9.5px;color:#475569;">
+            Fingerprint: <span class="mono">${escapeHtml(inv.fingerprint)}</span> · Chain Head: <span class="mono">${escapeHtml(passportObj.head)}</span><br/>
+            Simulation note: The chain lives in browser storage; offline verification checks ECDSA P-256 signatures against embedded keys.
+          </p>
+        `;
+      }
+
+      async function runVerifyUi(inputVal) {
+        const res = await verifyPassportInput(inputVal);
+        const container = document.getElementById('verifyResultContainer');
+        const boxClass = res.status === 'authentic' ? 'authentic' : res.status === 'partial' ? 'partial' : 'altered';
+
+        const evHtml = (res.eventChecks || []).map((c) => `
+          <li>${c.sigOk ? '✓' : '✕'} Step ${c.step}: <span class="mono">${escapeHtml(c.action)}</span> by <span class="mono">${escapeHtml(c.actorId)}</span> — ${c.sigOk ? 'Signature verified' : 'Signature INVALID'}</li>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="verify-result-box ${boxClass}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:15px;">Result: ${escapeHtml(res.headline)}</strong>
+              ${res.passportId ? `<span class="mono" style="font-size:12px;">${escapeHtml(res.passportId)}</span>` : ''}
+            </div>
+            <div><strong>Matches this browser's chain:</strong> ${escapeHtml(res.localMatch)}</div>
+            <ul style="margin:4px 0 0 18px;padding:0;font-size:12.5px;">
+              ${res.details.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              ${evHtml}
+            </ul>
+            <div style="font-size:11.5px;opacity:0.9;">
+              The chain lives in this browser. A passport is verified by its signatures; live ownership status needs the shared network a production system would use.
+            </div>
+          </div>
+        `;
       }
 
       function renderRejections() {
@@ -2544,7 +3947,7 @@
         pill.textContent = `${rejections.length} rejected`;
 
         if (rejections.length === 0) {
-          container.innerHTML = `<div style="font-size:13px;color:var(--text-soft);">No rejected attempts yet. Try Forgery attempt, Wrong role attempt, or Double financing to see the ledger refuse invalid actions.</div>`;
+          container.innerHTML = `<div style="font-size:13px;color:var(--text-soft);">No rejected attempts yet. Try Forgery attempt, Wrong role attempt, Pending KYC, or Double financing.</div>`;
           return;
         }
 
@@ -2562,15 +3965,13 @@
       function highlightHash(h) {
         if (!h) return '';
         const clean = escapeHtml(h);
-        if (clean.startsWith(DIFFICULTY_PREFIX)) {
-          return `<span class="hash-prefix">${clean.slice(0, 2)}</span>${clean.slice(2)}`;
-        }
-        return clean;
+        return clean.startsWith(DIFFICULTY_PREFIX)
+          ? `<span class="hash-prefix">${clean.slice(0, 2)}</span>${clean.slice(2)}`
+          : clean;
       }
 
       function renderChain(validation) {
         const list = document.getElementById('chainList');
-        const navPill = document.getElementById('navChainStatus');
         const countPill = document.getElementById('blockCountPill');
         const banner = document.getElementById('chainBanner');
         const bannerTitle = document.getElementById('chainBannerTitle');
@@ -2580,21 +3981,17 @@
         countPill.textContent = `${chain.length} block${chain.length === 1 ? '' : 's'}`;
 
         if (validation.isValid) {
-          navPill.className = 'status-pill status-valid';
-          navPill.innerHTML = `<span class="status-dot"></span><span>Chain Valid</span>`;
           banner.className = 'chain-banner valid';
           bannerTitle.textContent = 'Chain valid: all hashes, links & signatures match';
-          bannerSub.textContent = 'Every block passes SHA-256 PoW (00), prevHash linking, R8 role check, and ECDSA P-256 signature verification.';
+          bannerSub.textContent = 'Every block passes SHA-256 PoW (00), prevHash linking, R1–R13 checks, and ECDSA P-256 verification.';
           remineAllBtn.style.display = 'none';
         } else {
-          navPill.className = 'status-pill status-broken';
-          navPill.innerHTML = `<span class="status-dot"></span><span>Chain Broken</span>`;
           banner.className = 'chain-banner broken';
           bannerTitle.textContent = `Chain broken at Block ${validation.firstBrokenIndex}`;
           const brokenBlockVal = validation.blocks[validation.firstBrokenIndex];
           bannerSub.textContent = brokenBlockVal && brokenBlockVal.signatureBrokenAfterRemine
             ? 'Hashes were re-mined, but the ECDSA P-256 signature is still invalid for the altered fields—re-mining fixes hashes, never forged signatures!'
-            : 'Tampering broke the hash link or signature. Downstream blocks are marked Untrusted (Rule R7 blocks new transactions).';
+            : 'Tampering broke the hash link, rule, or signature. Downstream blocks are marked Untrusted (Rule R7 blocks new transactions).';
           remineAllBtn.style.display = 'inline-flex';
           remineAllBtn.dataset.start = String(validation.firstBrokenIndex);
         }
@@ -2613,22 +4010,36 @@
 
           const registryHtml = idx === 0 && Array.isArray(b.registry)
             ? `<div class="hash-row">
-                 <span class="hash-label">Genesis Party Registry (ECDSA P-256 Public Keys)</span>
+                 <span class="hash-label">Genesis Party Registry (${b.registry.length} ECDSA P-256 Public Keys)</span>
                  <span class="hash-val">${b.registry.map((r) => `${escapeHtml(r.name)} (${escapeHtml(r.id)}, pk:${escapeHtml(r.keyFingerprint)})`).join(' · ')}</span>
+               </div>`
+            : '';
+
+          const kycBlockHtml = (b.action === 'KYC_VERIFY' || b.action === 'KYC_REJECT')
+            ? `<div class="hash-row">
+                 <span class="hash-label">KYC Decision (Hash Only On-Chain)</span>
+                 <span class="hash-val">Party: ${escapeHtml(getPartyName(b.kycPartyId))} (${escapeHtml(b.kycPartyId)})${b.rating ? ' · Rating: ' + escapeHtml(b.rating) : ''} · Record SHA-256: ${escapeHtml(b.kycHash)}</span>
                </div>`
             : '';
 
           const sigHtml = idx > 0
             ? `<div class="hash-row">
                  <span class="hash-label">ECDSA P-256 Signature (${v.sigValid ? 'Verified' : 'INVALID'})</span>
-                 <span class="hash-val">${b.signature ? escapeHtml(b.signature.slice(0, 24)) + '…' + escapeHtml(b.signature.slice(-10)) : 'None'} · Signer key pk:${escapeHtml(b.keyFingerprint || '—')}</span>
+                 <span class="hash-val">${b.signature ? escapeHtml(b.signature.slice(0, 22)) + '…' + escapeHtml(b.signature.slice(-10)) : 'None'} · Signer key pk:${escapeHtml(b.keyFingerprint || '—')}</span>
                </div>`
             : '';
+
+          const extraMeta = b.action === 'FINANCE'
+            ? `Base ${b.baseRate}% + Spread ${b.spread}% = ${b.effectiveRate}% eff.`
+            : b.action === 'ACCEPT'
+              ? `Chosen lender: ${getLenderName(b.nominatedLenderId || 'none')}`
+              : (b.terms ? `${b.terms}d` : '—');
 
           const tamperControls = idx > 0
             ? `<div class="tamper-row">
                  <input id="tamperInput-${idx}" class="input num" type="number" value="${Number(b.amount)}" aria-label="Tamper amount for block ${idx}" />
                  <button class="btn btn-danger-outline" type="button" data-action="tamper" data-idx="${idx}">Change amount</button>
+                 ${b.action === 'FINANCE' ? `<input id="tamperRateInput-${idx}" class="input num" type="number" step="0.5" value="${Number(b.effectiveRate)}" aria-label="Tamper effective rate for block ${idx}" style="max-width:95px;" /><button class="btn btn-danger-outline" type="button" data-action="tamperRate" data-idx="${idx}">Change rate</button>` : ''}
                  ${v.state !== 'valid' ? `<button class="btn btn-amber" type="button" data-action="remine" data-idx="${idx}">Re-mine from #${idx}</button>` : ''}
                </div>`
             : '';
@@ -2639,7 +4050,7 @@
               <div class="block-head">
                 <div class="block-title">
                   <span>Block ${b.index}</span>
-                  <span class="action-tag mono">${escapeHtml(b.action)} ${b.invoiceNo !== 'GENESIS' ? escapeHtml(b.invoiceNo) : ''}</span>
+                  <span class="action-tag mono">${escapeHtml(b.action)} ${b.invoiceNo && b.invoiceNo !== 'GENESIS' ? escapeHtml(b.invoiceNo) : (b.kycPartyId ? escapeHtml(b.kycPartyId) : '')}</span>
                 </div>
                 <span class="status-pill ${pillClass}">
                   <span class="status-dot"></span>
@@ -2651,8 +4062,8 @@
 
               <div class="block-meta-grid">
                 <div><strong>Actor:</strong> ${escapeHtml(b.actor)} <span class="mono" style="font-size:11px;">(${escapeHtml(b.actorId || 'network')})</span></div>
-                <div class="num"><strong>Amount:</strong> ${b.index === 0 ? '—' : formatINR(b.amount)}</div>
-                <div><strong>Terms / Rate:</strong> ${b.terms ? `${b.terms}d` : '—'}${b.rate ? ` · ${b.rate}% p.a.` : ''}</div>
+                <div class="num"><strong>Amount:</strong> ${b.index === 0 || b.action.startsWith('KYC_') ? '—' : formatINR(b.amount)}</div>
+                <div><strong>Terms / Rate:</strong> ${escapeHtml(extraMeta)}</div>
                 <div class="mono"><strong>Nonce:</strong> ${b.nonce}${b.mineMs ? ` (${b.mineMs} ms)` : ''}</div>
               </div>
 
@@ -2671,9 +4082,10 @@
                   <span class="hash-val" style="color:var(--broken-text);">${escapeHtml(v.recomputedHash)}</span>
                 </div>` : ''}
                 ${registryHtml}
+                ${kycBlockHtml}
                 ${sigHtml}
                 <div class="hash-row">
-                  <span class="hash-label">Invoice Fingerprint · Timestamp</span>
+                  <span class="hash-label">Fingerprint · Timestamp</span>
                   <span class="hash-val">${escapeHtml(b.fingerprint)} · ${escapeHtml(b.timestamp)}</span>
                 </div>
               </div>
@@ -2695,28 +4107,22 @@
           navPill.innerHTML = `<span class="status-dot"></span><span>Chain Broken</span>`;
         }
 
-        if (!renderAuthView()) return;
+        const { balances, kycState, invoices } = replayLedger(chain);
+        if (!renderAuthView(kycState)) return;
 
-        const { balances, invoices } = replayLedger(chain);
         renderAccessMatrix();
-        renderBalances(balances, validation.isValid);
-        renderRoleControls();
-        renderInvoices(invoices);
+        renderBalances(balances, kycState, validation.isValid);
+        await renderKycPanel(kycState);
+        renderRoleControls(kycState);
+        updateRatePreview(kycState);
+        renderInvoices(invoices, kycState);
+        renderPassportPanel(invoices, kycState);
         renderRejections();
         renderChain(validation);
       }
 
-      function updateRatePreview() {
-        const rate = Number(document.getElementById('discountRateInput').value) || 0;
-        const sampleAmt = Number(document.getElementById('invAmountInput').value) || 150000;
-        const sampleTerms = Number(document.getElementById('invTermsSelect').value) || 60;
-        const payout = computePayout(sampleAmt, rate, sampleTerms);
-        document.getElementById('ratePreview').textContent =
-          `Preview on ${formatINR(sampleAmt)} / ${sampleTerms}d: ${formatINR(payout)} payout`;
-      }
-
       // =========================================================================
-      // ACTION HANDLERS
+      // 7. ACTION HANDLERS
       // =========================================================================
       async function handleIssue(e) {
         e.preventDefault();
@@ -2724,7 +4130,7 @@
         hideAlert();
 
         if (!currentSession || currentSession.role !== 'seller') {
-          const msg = `Rejected (R8): Only Seller (Sharma Textiles) can issue invoices.`;
+          const msg = 'Rejected (R8): Only Seller (Sharma Textiles) can issue invoices.';
           recordRejection('ISSUE', msg);
           await renderAll();
           showAlert(msg);
@@ -2732,6 +4138,7 @@
         }
 
         const rawNo = document.getElementById('invNoInput').value.trim().toUpperCase();
+        const buyerId = document.getElementById('invBuyerSelect').value || 'buyer';
         const amount = Math.round(Number(document.getElementById('invAmountInput').value));
         const terms = Number(document.getElementById('invTermsSelect').value);
 
@@ -2746,15 +4153,18 @@
 
         isBusy = true;
         try {
-          const fp = (await sha256(`${rawNo}|Sharma Textiles|Metro Retail|${amount}|${terms}|${Date.now()}`)).slice(0, 16);
+          const salt = String(Date.now());
+          const fp = await computeInvoiceFingerprint(rawNo, 'seller', buyerId, amount, terms, salt);
           const res = await proposeSignedAction({
             action: 'ISSUE',
             invoiceNo: rawNo,
             claimedActorId: 'seller',
             signingPrivateJwk: simKeys.seller.privateJwk,
+            buyerId,
             amount,
             terms,
-            fingerprint: fp
+            fingerprint: fp,
+            salt
           });
           await renderAll();
           if (res.ok) {
@@ -2762,7 +4172,7 @@
             if (match) {
               document.getElementById('invNoInput').value = match[1] + (Number(match[2]) + 1);
             }
-            showAlert(`Signed & mined: ${rawNo} issued by Sharma Textiles for ${formatINR(amount)}.`, true);
+            showAlert(`Signed & mined: ${rawNo} issued to ${getPartyName(buyerId)} for ${formatINR(amount)}.`, true);
           } else {
             showAlert(res.reason);
           }
@@ -2778,6 +4188,9 @@
         const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
         if (!inv) return;
 
+        const lenderSel = document.querySelector(`select[data-lender-select="${inv.invoiceNo}"]`);
+        const nominatedLenderId = lenderSel ? lenderSel.value : 'lender_a';
+
         isBusy = true;
         try {
           const res = await proposeSignedAction({
@@ -2785,12 +4198,16 @@
             invoiceNo: inv.invoiceNo,
             claimedActorId: currentSession.id,
             signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
+            nominatedLenderId,
             amount: inv.faceValue,
             terms: inv.terms,
             fingerprint: inv.fingerprint
           });
           await renderAll();
-          showAlert(res.ok ? `Signed & mined: Metro Retail accepted ${inv.invoiceNo}.` : res.reason, res.ok);
+          showAlert(res.ok
+            ? `Signed & mined: ${inv.buyerName} accepted ${inv.invoiceNo} and chose ${getLenderName(nominatedLenderId)}.`
+            : res.reason, res.ok);
         } finally {
           isBusy = false;
         }
@@ -2799,16 +4216,15 @@
       async function handleFinance(invoiceNo) {
         if (isBusy) return;
         hideAlert();
-        const { invoices } = replayLedger(chain);
+        const { kycState, invoices } = replayLedger(chain);
         const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
         if (!inv) return;
 
-        const rate = Number(document.getElementById('discountRateInput').value);
-        if (!Number.isFinite(rate) || rate < 0 || rate > 99) {
-          showAlert('Please enter a valid annual discount rate (e.g. 12%).');
-          return;
-        }
-        const payout = computePayout(inv.faceValue, rate, inv.terms);
+        const baseRate = LENDER_BASE_RATES[currentSession.id] || 9.5;
+        const buyerRating = (kycState[inv.buyerId] && kycState[inv.buyerId].rating) || 'A';
+        const spread = RATING_SPREADS[buyerRating] ?? 0;
+        const effectiveRate = baseRate + spread;
+        const advance = computeAdvance(inv.faceValue, effectiveRate, inv.terms);
 
         isBusy = true;
         try {
@@ -2817,13 +4233,16 @@
             invoiceNo: inv.invoiceNo,
             claimedActorId: currentSession.id,
             signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
-            amount: payout,
+            buyerId: inv.buyerId,
+            amount: advance,
             terms: inv.terms,
-            rate,
+            baseRate,
+            spread,
+            effectiveRate,
             fingerprint: inv.fingerprint
           });
           await renderAll();
-          showAlert(res.ok ? `Signed & mined: ${currentSession.name} financed ${inv.invoiceNo} for ${formatINR(payout)}.` : res.reason, res.ok);
+          showAlert(res.ok ? `Signed & mined: ${currentSession.name} financed ${inv.invoiceNo} at ${effectiveRate}% (${formatINR(advance)}).` : res.reason, res.ok);
         } finally {
           isBusy = false;
         }
@@ -2843,18 +4262,47 @@
             invoiceNo: inv.invoiceNo,
             claimedActorId: currentSession.id,
             signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
             amount: inv.faceValue,
             terms: inv.terms,
             fingerprint: inv.fingerprint
           });
           await renderAll();
-          showAlert(res.ok ? `Signed & mined: Metro Retail paid ${formatINR(inv.faceValue)} to ${inv.holderName}.` : res.reason, res.ok);
+          showAlert(res.ok ? `Signed & mined: ${inv.buyerName} paid ${formatINR(inv.faceValue)} to ${inv.holderName}.` : res.reason, res.ok);
         } finally {
           isBusy = false;
         }
       }
 
-      // Demo Tool 1: Forgery Attempt (Seller only) -> claims actorId='buyer', signs with seller's private key
+      async function handleKycAction(action, partyId) {
+        if (isBusy) return;
+        hideAlert();
+        const rec = kycRecords[partyId];
+        if (!rec) return;
+        const ratingSel = document.getElementById(`kycRating-${partyId}`);
+        const rating = ratingSel ? ratingSel.value : '';
+        if (ratingSel) rec.rating = rating;
+
+        isBusy = true;
+        try {
+          const kycHash = await computeKycHash(rec);
+          const res = await proposeSignedAction({
+            action,
+            invoiceNo: '',
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            kycPartyId: partyId,
+            kycHash,
+            rating: action === 'KYC_VERIFY' ? rating : '',
+            fingerprint: kycHash.slice(0, 16)
+          });
+          await renderAll();
+          showAlert(res.ok ? `Signed & mined: ${getPartyName(partyId)} is now ${action === 'KYC_VERIFY' ? 'KYC VERIFIED' : 'KYC REJECTED'}${rating && action === 'KYC_VERIFY' ? ' (Rating ' + rating + ')' : ''}.` : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
       async function handleForgeryAttempt() {
         if (isBusy || !currentSession || currentSession.role !== 'seller') return;
         hideAlert();
@@ -2870,8 +4318,10 @@
           const res = await proposeSignedAction({
             action: 'ACCEPT',
             invoiceNo: target.invoiceNo,
-            claimedActorId: 'buyer', // Impersonating Metro Retail
-            signingPrivateJwk: simKeys.seller.privateJwk, // Signed with Seller's key!
+            claimedActorId: target.buyerId, // Claims buyer identity
+            signingPrivateJwk: simKeys.seller.privateJwk, // Signed with Seller key!
+            buyerId: target.buyerId,
+            nominatedLenderId: 'lender_a',
             amount: target.faceValue,
             terms: target.terms,
             fingerprint: target.fingerprint
@@ -2883,12 +4333,11 @@
         }
       }
 
-      // Demo Tool 2: Wrong Role Attempt -> tries forbidden action signed with current party's own key
       async function handleWrongRoleAttempt() {
         if (isBusy || !currentSession) return;
         hideAlert();
         const { invoices } = replayLedger(chain);
-        const target = invoices[0] || { invoiceNo: 'INV-101', faceValue: 200000, terms: 60, fingerprint: 'demo' };
+        const target = invoices[0] || { invoiceNo: 'INV-101', buyerId: 'buyer', faceValue: 200000, terms: 60, fingerprint: 'demo' };
 
         const wrongAction = currentSession.role === 'seller'
           ? 'FINANCE'
@@ -2905,6 +4354,7 @@
             invoiceNo: wrongAction === 'ISSUE' ? 'INV-BAD' : target.invoiceNo,
             claimedActorId: currentSession.id,
             signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: target.buyerId,
             amount: target.faceValue,
             terms: target.terms,
             fingerprint: target.fingerprint
@@ -2931,7 +4381,21 @@
         showAlert(`Tampered Block ${blockIndex} amount to ${formatINR(newAmt)} without re-mining. Hash and signature are now broken!`);
       }
 
-      // Re-mine ONLY re-hashes blocks; NEVER re-signs them!
+      async function handleTamperRate(blockIndex) {
+        hideAlert();
+        const input = document.getElementById(`tamperRateInput-${blockIndex}`);
+        if (!input) return;
+        const newRate = Number(input.value);
+        if (!Number.isFinite(newRate) || newRate < 0) {
+          showAlert('Enter a valid numeric rate to test tampering.');
+          return;
+        }
+        chain[blockIndex].effectiveRate = newRate;
+        saveAllState();
+        await renderAll();
+        showAlert(`Tampered Block ${blockIndex} effective rate to ${newRate}% without re-mining. Hash, signature, and R11 rate check are broken!`);
+      }
+
       async function handleRemineFrom(startIndex) {
         if (isBusy) return;
         isBusy = true;
@@ -2953,15 +4417,29 @@
           if (validation.isValid) {
             showAlert(`Re-mined ${remineCount} block(s): hashes & signatures match.`, true);
           } else {
-            showAlert(`Re-mined ${remineCount} block(s) so SHA-256 hashes match the edited data, BUT Block ${validation.firstBrokenIndex} stays INVALID because re-mining cannot forge the original ECDSA P-256 signature!`);
+            showAlert(`Re-mined ${remineCount} block(s) so SHA-256 hashes match the altered data, BUT Block ${validation.firstBrokenIndex} stays INVALID because re-mining cannot forge the ECDSA P-256 signature!`);
           }
         } finally {
           isBusy = false;
         }
       }
 
+      function downloadSignedInvoiceJson(inv, kycState) {
+        const passportObj = buildPassportObject(inv, kycState);
+        const blob = new Blob([JSON.stringify(passportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${inv.invoiceNo}-signed-invoice.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showAlert(`Downloaded ${inv.invoiceNo}-signed-invoice.json. You can paste its JSON into "Verify passport".`, true);
+      }
+
       // =========================================================================
-      // THEME & EVENT BINDINGS
+      // 8. THEME & EVENT BINDINGS
       // =========================================================================
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
@@ -2997,7 +4475,6 @@
         await renderAll();
       });
 
-      // Quick switch buttons on Login screen (pre-fill & log in)
       document.getElementById('loginQuickButtons').addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-quick-login]');
         if (!btn) return;
@@ -3015,7 +4492,6 @@
         }
       });
 
-      // Quick switch dropdown in Topbar (2-tap switch during live demo)
       document.getElementById('quickSwitchSelect').addEventListener('change', async (e) => {
         const targetId = e.target.value;
         if (!targetId) return;
@@ -3032,6 +4508,7 @@
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         saveSession(null);
+        activePassportInvoiceNo = null;
         hideAlert();
         hideLoginError();
         await renderAll();
@@ -3042,21 +4519,35 @@
         isBusy = true;
         try {
           hideAlert();
+          activePassportInvoiceNo = null;
           simKeys = await generatePartyKeyPairs();
-          chain = await createStartingState(simKeys);
+          kycRecords = defaultKycRecords();
+          chain = await createStartingState(simKeys, kycRecords);
           rejections = [];
           saveAllState();
           document.getElementById('invNoInput').value = 'INV-103';
-          document.getElementById('invAmountInput').value = '150000';
+          document.getElementById('invBuyerSelect').value = 'buyer';
+          document.getElementById('invAmountInput').value = '200000';
           document.getElementById('invTermsSelect').value = '60';
-          document.getElementById('discountRateInput').value = '12';
-          updateRatePreview();
+          document.getElementById('previewLenderSelect').value = 'lender_a';
           await renderAll();
           if (currentSession) {
-            showAlert('Demo reset: new ECDSA P-256 keys, Genesis registry, balances, and INV-101 restored.', true);
+            showAlert('Demo reset: recreated ECDSA keys, Genesis registry, KYC records (QuickBazaar Pending), and INV-101.', true);
           }
         } finally {
           isBusy = false;
+        }
+      });
+
+      document.getElementById('kycPanelGrid').addEventListener('click', async (e) => {
+        const actBtn = e.target.closest('button[data-kyc-action]');
+        if (actBtn) {
+          await handleKycAction(actBtn.dataset.kycAction, actBtn.dataset.party);
+          return;
+        }
+        const forcedBtn = e.target.closest('button[data-kyc-forced]');
+        if (forcedBtn) {
+          await handleKycAction(forcedBtn.dataset.kycForced, forcedBtn.dataset.party);
         }
       });
 
@@ -3065,9 +4556,15 @@
       document.getElementById('wrongRoleAttemptBtn').addEventListener('click', handleWrongRoleAttempt);
       document.getElementById('dismissAlertBtn').addEventListener('click', hideAlert);
 
-      ['discountRateInput', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', updateRatePreview);
-        document.getElementById(id).addEventListener('change', updateRatePreview);
+      ['previewLenderSelect', 'invBuyerSelect', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => updateRatePreview());
+        document.getElementById(id).addEventListener('change', async () => {
+          updateRatePreview();
+          if (currentSession) {
+            const { kycState, invoices } = replayLedger(chain);
+            renderInvoices(invoices, kycState);
+          }
+        });
       });
 
       document.getElementById('invoiceList').addEventListener('click', async (e) => {
@@ -3078,6 +4575,50 @@
         if (action === 'accept') await handleAccept(invNo);
         else if (action === 'finance') await handleFinance(invNo);
         else if (action === 'settle') await handleSettle(invNo);
+        else if (action === 'passport') {
+          activePassportInvoiceNo = invNo;
+          const { kycState, invoices } = replayLedger(chain);
+          renderPassportPanel(invoices, kycState);
+          document.getElementById('passportPanelSection').scrollIntoView({ behavior: 'smooth' });
+        } else if (action === 'downloadJson') {
+          const { kycState, invoices } = replayLedger(chain);
+          const inv = invoices.find((i) => i.invoiceNo === invNo);
+          if (inv) downloadSignedInvoiceJson(inv, kycState);
+        } else if (action === 'printDoc') {
+          const { kycState, invoices } = replayLedger(chain);
+          const inv = invoices.find((i) => i.invoiceNo === invNo);
+          if (inv) {
+            populatePrintDocument(inv, kycState);
+            window.print();
+          }
+        }
+      });
+
+      document.getElementById('closePassportBtn').addEventListener('click', () => {
+        activePassportInvoiceNo = null;
+        document.getElementById('passportPanelSection').classList.add('hidden');
+      });
+
+      document.getElementById('openVerifyBtn').addEventListener('click', () => {
+        const sec = document.getElementById('verifySection');
+        sec.classList.remove('hidden');
+        sec.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('closeVerifyBtn').addEventListener('click', () => {
+        document.getElementById('verifySection').classList.add('hidden');
+        if (window.location.hash.startsWith('#verify=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      });
+
+      document.getElementById('runVerifyInputBtn').addEventListener('click', async () => {
+        await runVerifyUi(document.getElementById('verifyPasteInput').value);
+      });
+
+      document.getElementById('clearVerifyBtn').addEventListener('click', () => {
+        document.getElementById('verifyPasteInput').value = '';
+        document.getElementById('verifyResultContainer').innerHTML = '';
       });
 
       document.getElementById('chainList').addEventListener('click', async (e) => {
@@ -3086,6 +4627,7 @@
         const action = btn.dataset.action;
         const idx = Number(btn.dataset.idx);
         if (action === 'tamper') await handleTamper(idx);
+        else if (action === 'tamperRate') await handleTamperRate(idx);
         else if (action === 'remine') await handleRemineFrom(idx);
       });
 
@@ -3098,18 +4640,28 @@
         const validation = await validateChain(chain);
         await renderAll();
         if (validation.isValid) {
-          showAlert(`Validity check passed: all ${chain.length} blocks verified (SHA-256 PoW 00, prevHash links, R8 role rules, and ECDSA P-256 signatures).`, true);
+          showAlert(`Validity check passed: all ${chain.length} blocks verified (SHA-256 PoW 00, prevHash links, R1–R13 rules, and ECDSA P-256 signatures).`, true);
         } else {
           showAlert(`Validity check failed at Block ${validation.firstBrokenIndex}: ${validation.blocks[validation.firstBrokenIndex].reason}`);
         }
       });
+
+      async function checkUrlVerifyHash() {
+        if (window.location.hash && window.location.hash.startsWith('#verify=')) {
+          const sec = document.getElementById('verifySection');
+          sec.classList.remove('hidden');
+          document.getElementById('verifyPasteInput').value = window.location.hash;
+          await runVerifyUi(window.location.hash);
+        }
+      }
+
+      window.addEventListener('hashchange', checkUrlVerifyHash);
 
       // =========================================================================
       // BOOTSTRAP
       // =========================================================================
       async function boot() {
         initTheme();
-        updateRatePreview();
         currentSession = loadSession();
 
         if (!window.crypto || !window.crypto.subtle) {
@@ -3120,13 +4672,16 @@
         try {
           const rawKeys = localStorage.getItem(KEYS_STORAGE_KEY);
           const rawChain = localStorage.getItem(CHAIN_STORAGE_KEY);
+          const rawKyc = localStorage.getItem(KYC_STORAGE_KEY);
           const rawRej = localStorage.getItem(REJECTIONS_STORAGE_KEY);
-          if (rawKeys && rawChain) {
+          if (rawKeys && rawChain && rawKyc) {
             const parsedKeys = JSON.parse(rawKeys);
             const parsedChain = JSON.parse(rawChain);
-            if (parsedKeys && parsedKeys.seller && Array.isArray(parsedChain) && parsedChain.length > 0) {
+            const parsedKyc = JSON.parse(rawKyc);
+            if (parsedKeys && parsedKeys.kyc_officer && Array.isArray(parsedChain) && parsedChain.length > 0) {
               simKeys = parsedKeys;
               chain = parsedChain;
+              kycRecords = parsedKyc;
             }
           }
           if (rawRej) {
@@ -3136,16 +4691,19 @@
         } catch (e) {
           chain = [];
           simKeys = {};
+          kycRecords = {};
         }
 
-        if (chain.length === 0 || !simKeys.seller) {
+        if (chain.length === 0 || !simKeys.kyc_officer) {
           simKeys = await generatePartyKeyPairs();
-          chain = await createStartingState(simKeys);
+          kycRecords = defaultKycRecords();
+          chain = await createStartingState(simKeys, kycRecords);
           rejections = [];
           saveAllState();
         }
 
         await renderAll();
+        await checkUrlVerifyHash();
       }
 
       boot();
