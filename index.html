@@ -4,90 +4,105 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VAJAS — Blockchain Invoice &amp; Receivable Financing</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M94 36 L74 81' fill='none' stroke='%236ee7b7' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='64' cy='88' r='6' fill='%230f172a' stroke='%236ee7b7' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%230c2544'/%3E%3Cpath d='M32 38 L58 92 L72 64' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M96 34 L62 94' fill='none' stroke='%2338bdf8' stroke-width='16' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="./qrcode.js"></script>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f6fb;
+      /* Unified #f4f7fb studio canvas in both modes */
+      --bg: #f4f7fb;
+      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(14, 165, 233, 0.10), transparent);
+      --canvas-soft: #475569;
+      --canvas-line: rgba(15, 23, 42, 0.14);
       --bg-elevated: #ffffff;
-      --bg-subtle: #eef2f8;
+      --bg-subtle: #edf2f8;
       --bg-card-tint: #f8fafd;
       --text: #0f172a;
       --text-muted: #475569;
       --text-soft: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
 
-      --brand: #4f46e5;
-      --brand-hover: #4338ca;
-      --btn-primary-bg: #4f46e5;
-      --btn-primary-hover: #4338ca;
-      --brand-soft: rgba(79, 70, 229, 0.1);
-      --brand-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+      --brand: #0369a1;
+      --brand-hover: #0284c7;
+      --btn-primary-bg: #0f172a;
+      --btn-primary-hover: #0369a1;
+      --btn-primary-text: #ffffff;
+      --brand-soft: rgba(2, 132, 199, 0.10);
+      --brand-grad: linear-gradient(135deg, #0c2544 0%, #0369a1 56%, #0284c7 100%);
 
       --valid: #059669;
-      --btn-valid-bg: #047857;
+      --btn-valid-bg: #059669;
       --valid-bg: #ecfdf5;
-      --valid-border: #6ee7b7;
+      --valid-border: rgba(16, 185, 129, 0.34);
       --valid-text: #065f46;
 
-      --broken: #dc2626;
-      --broken-bg: #fef2f2;
-      --broken-border: #fca5a5;
-      --broken-text: #991b1b;
+      --broken: #e11d48;
+      --broken-bg: #fff1f2;
+      --broken-border: rgba(225, 29, 72, 0.30);
+      --broken-text: #9f1239;
 
       --untrusted: #d97706;
       --btn-amber-bg: #b45309;
       --untrusted-bg: #fffbeb;
-      --untrusted-border: #fcd34d;
+      --untrusted-border: rgba(245, 158, 11, 0.34);
       --untrusted-text: #92400e;
 
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px -3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 14px 34px -12px rgba(2, 132, 199, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
     }
 
     html[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #090d16;
+      color-scheme: light;
+      /* Unified #f4f7fb canvas with obsidian elevated cards */
+      --bg: #f4f7fb;
+      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(14, 165, 233, 0.12), transparent);
+      --canvas-soft: #475569;
+      --canvas-line: rgba(15, 23, 42, 0.16);
       --bg-elevated: #111827;
-      --bg-subtle: #1a2234;
-      --bg-card-tint: #151e30;
+      --bg-subtle: #1e293b;
+      --bg-card-tint: #182235;
       --text: #f8fafc;
       --text-muted: #cbd5e1;
       --text-soft: #94a3b8;
-      --border: #1e293b;
-      --border-strong: #334155;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.22);
 
-      --brand: #818cf8;
-      --brand-hover: #6366f1;
-      --btn-primary-bg: #4f46e5;
-      --btn-primary-hover: #4338ca;
-      --brand-soft: rgba(129, 140, 248, 0.14);
-      --brand-grad: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #3730a3 100%);
+      --brand: #38bdf8;
+      --brand-hover: #7dd3fc;
+      --btn-primary-bg: #38bdf8;
+      --btn-primary-hover: #7dd3fc;
+      --btn-primary-text: #0c2544;
+      --brand-soft: rgba(56, 189, 248, 0.16);
+      --brand-grad: linear-gradient(135deg, #0b192c 0%, #0f2d52 56%, #0369a1 100%);
 
       --valid: #34d399;
-      --btn-valid-bg: #047857;
-      --valid-bg: rgba(16, 185, 129, 0.14);
-      --valid-border: rgba(52, 211, 153, 0.45);
+      --btn-valid-bg: #059669;
+      --valid-bg: #0f2922;
+      --valid-border: rgba(52, 211, 153, 0.40);
       --valid-text: #6ee7b7;
 
-      --broken: #f87171;
-      --broken-bg: rgba(239, 68, 68, 0.14);
-      --broken-border: rgba(248, 113, 113, 0.5);
-      --broken-text: #fca5a5;
+      --broken: #fb7185;
+      --broken-bg: #2a121b;
+      --broken-border: rgba(251, 113, 133, 0.42);
+      --broken-text: #fda4af;
 
       --untrusted: #fbbf24;
       --btn-amber-bg: #b45309;
-      --untrusted-bg: rgba(245, 158, 11, 0.14);
-      --untrusted-border: rgba(251, 191, 36, 0.45);
+      --untrusted-bg: #2b200d;
+      --untrusted-border: rgba(251, 191, 36, 0.40);
       --untrusted-text: #fde68a;
 
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.18);
+      --shadow-md: 0 18px 36px -12px rgba(15, 23, 42, 0.28);
+    }
+
+    html[data-theme="dark"] .topbar {
+      background: rgba(17, 24, 39, 0.94);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
     }
 
     *, *::before, *::after {
@@ -102,9 +117,11 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       font-size: 15px;
       overflow-x: hidden;
     }
@@ -233,8 +250,8 @@
       justify-content: center;
       gap: 6px;
       min-height: 44px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      border-radius: 999px;
       border: 1px solid var(--border-strong);
       background: var(--bg-elevated);
       color: var(--text);
@@ -260,22 +277,23 @@
 
     .btn-sm {
       min-height: 44px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       font-size: 13px;
-      border-radius: 9px;
+      border-radius: 999px;
     }
 
     .btn-primary {
       background: var(--btn-primary-bg);
-      border-color: var(--btn-primary-bg);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      border-color: transparent;
+      color: var(--btn-primary-text);
+      font-weight: 700;
+      box-shadow: 0 6px 18px -6px rgba(2, 132, 199, 0.35);
     }
 
     .btn-primary:hover:not(:disabled) {
       background: var(--btn-primary-hover);
-      border-color: var(--btn-primary-hover);
-      color: #ffffff;
+      border-color: transparent;
+      color: var(--btn-primary-text);
     }
 
     .btn-valid {
@@ -386,7 +404,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-soft);
+      color: var(--canvas-soft);
     }
 
     /* 1. ABOUT HERO CARD */
@@ -429,7 +447,7 @@
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #a5b4fc;
+      color: #bae6fd;
       margin-bottom: 2px;
     }
 
@@ -445,7 +463,7 @@
       margin: 4px 0 0;
       font-size: 14px;
       font-weight: 500;
-      color: #c7d2fe;
+      color: #e0f2fe;
     }
 
     .sim-badge {
@@ -512,7 +530,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #a5b4fc;
+      color: #bae6fd;
       margin-right: 4px;
     }
 
@@ -528,7 +546,7 @@
 
     .lifecycle-bar {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 6px;
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
@@ -777,9 +795,28 @@
     /* FORMS & INPUTS */
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr 0.85fr auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
+    }
+
+    .form-span-2 {
+      grid-column: span 2;
+    }
+
+    .gst-preview-pill {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-card-tint);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .field {
@@ -1031,7 +1068,7 @@
     /* Who must agree strip */
     .agree-strip {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -1225,23 +1262,23 @@
       padding: 6px 0;
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--text-soft);
+      color: var(--canvas-soft);
     }
 
     .chain-link-connector::before {
       content: "";
       width: 2px;
       height: 18px;
-      border-left: 2px dashed var(--border-strong);
+      border-left: 2px dashed var(--canvas-line);
       margin-right: 4px;
     }
 
     .chain-link-connector.mismatch {
-      color: var(--broken-text);
+      color: #be123c;
     }
 
     .chain-link-connector.mismatch::before {
-      border-left-color: var(--broken);
+      border-left-color: #e11d48;
     }
 
     .block-card {
@@ -1357,9 +1394,9 @@
     .footer-note {
       text-align: center;
       font-size: 12px;
-      color: var(--text-soft);
+      color: var(--canvas-soft);
       padding-top: 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--canvas-line);
       line-height: 1.5;
     }
 
@@ -1438,6 +1475,10 @@
         grid-template-columns: 1fr;
       }
 
+      .form-span-2 {
+        grid-column: span 1;
+      }
+
       .rate-breakdown {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1477,17 +1518,9 @@
       <div class="brand-lockup">
         <div class="brand-mark">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="VAJAS Logo">
-            <defs>
-              <linearGradient id="navLogoBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#312e81"/>
-                <stop offset="55%" stop-color="#4f46e5"/>
-                <stop offset="100%" stop-color="#4338ca"/>
-              </linearGradient>
-            </defs>
-            <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#navLogoBg)"/>
-            <path d="M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M94 36 L74 81" fill="none" stroke="#6ee7b7" stroke-width="11" stroke-linecap="round"/>
-            <circle cx="64" cy="88" r="6" fill="#0f172a" stroke="#6ee7b7" stroke-width="3"/>
+            <rect width="128" height="128" rx="32" fill="#0c2544"/>
+            <path d="M32 38 L58 92 L72 64" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M96 34 L62 94" fill="none" stroke="#38bdf8" stroke-width="16" stroke-linecap="round"/>
           </svg>
         </div>
         <div>
@@ -1544,18 +1577,9 @@
           <div class="hero-brand-row">
             <div class="hero-logo">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="VAJAS Brand Emblem">
-                <defs>
-                  <linearGradient id="heroLogoBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#3730a3"/>
-                    <stop offset="55%" stop-color="#4f46e5"/>
-                    <stop offset="100%" stop-color="#6366f1"/>
-                  </linearGradient>
-                </defs>
-                <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#heroLogoBg)"/>
-                <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-                <path d="M34 36 L58 90 C60.5 95.5 67.5 95.5 70 90 L76 76" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M94 36 L74 81" fill="none" stroke="#6ee7b7" stroke-width="11" stroke-linecap="round"/>
-                <circle cx="64" cy="88" r="6" fill="#0f172a" stroke="#6ee7b7" stroke-width="3"/>
+                <rect width="128" height="128" rx="32" fill="#0c2544"/>
+                <path d="M32 38 L58 92 L72 64" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M96 34 L62 94" fill="none" stroke="#38bdf8" stroke-width="16" stroke-linecap="round"/>
               </svg>
             </div>
             <div>
@@ -1592,8 +1616,9 @@
           <div class="life-step"><span class="life-num">1</span><span>Issue</span></div>
           <div class="life-step"><span class="life-num">2</span><span>Accept</span></div>
           <div class="life-step"><span class="life-num">3</span><span>Request Fin.</span></div>
-          <div class="life-step"><span class="life-num">4</span><span>Finance</span></div>
-          <div class="life-step"><span class="life-num">5</span><span>Pay</span></div>
+          <div class="life-step"><span class="life-num">4</span><span>Seller OK</span></div>
+          <div class="life-step"><span class="life-num">5</span><span>Finance</span></div>
+          <div class="life-step"><span class="life-num">6</span><span>Pay</span></div>
         </div>
       </div>
     </section>
@@ -1711,7 +1736,7 @@
             </table>
           </div>
           <div class="sim-disclaimer">
-            <strong>Simulation note:</strong> Anyone can switch demo accounts here because this is a single-browser prototype without a backend login server. In production, each party holds private credentials and hardware-backed signing keys. The ledger enforces rules R1–R13 and ECDSA P-256 signatures on every block.
+            <strong>Simulation note:</strong> Anyone can switch demo accounts here because this is a single-browser prototype without a backend login server. In production, each party holds private credentials and hardware-backed signing keys. The ledger enforces rules R1–R15 and ECDSA P-256 signatures on every block.
           </div>
         </div>
       </section>
@@ -1763,8 +1788,21 @@
               </select>
             </div>
             <div class="field">
-              <label for="invAmountInput">Amount (₹)</label>
+              <label for="invItemDescInput">Goods / HSN description</label>
+              <input id="invItemDescInput" class="input" type="text" value="Cotton Yarn Lot #42 (HSN 5205)" placeholder="Item &amp; HSN" required />
+            </div>
+            <div class="field">
+              <label for="invAmountInput">Taxable value (₹)</label>
               <input id="invAmountInput" class="input num" type="number" min="1000" step="1000" value="200000" required />
+            </div>
+            <div class="field">
+              <label for="invGstSelect">GST slab (CGST + SGST)</label>
+              <select id="invGstSelect" class="input">
+                <option value="0">0% GST (Exempt)</option>
+                <option value="5">5% GST (2.5% + 2.5%)</option>
+                <option value="12" selected>12% GST (6% + 6%)</option>
+                <option value="18">18% GST (9% + 9%)</option>
+              </select>
             </div>
             <div class="field">
               <label for="invTermsSelect">Terms</label>
@@ -1774,14 +1812,21 @@
                 <option value="90">90 days</option>
               </select>
             </div>
-            <button id="issueBtn" class="btn btn-primary" type="submit">Issue Invoice</button>
+            <div class="field form-span-2">
+              <label for="invEwayBillInput">E-Way Bill No. (Demo only · Required when total &gt; ₹50,000)</label>
+              <input id="invEwayBillInput" class="input mono" type="text" value="EWB-3310-9481-2026" placeholder="EWB-3310-XXXX-XXXX (Leave empty to test R16 block)" />
+            </div>
+            <button id="issueBtn" class="btn btn-primary" type="submit">Issue Tax Invoice</button>
           </form>
+
+          <div id="gstSummaryBanner" class="gst-preview-pill num"></div>
 
           <div class="rate-bar">
             <div class="rate-control">
-              <label for="previewLenderSelect" class="rate-hint"><strong>Compare lender offer:</strong></label>
-              <select id="previewLenderSelect" class="input" style="width:auto;min-width:210px;">
-                <option value="lender_a">Lender A (9.5% base p.a.)</option>
+              <label for="previewLenderSelect" class="rate-hint"><strong>Compare early-pay offer:</strong></label>
+              <select id="previewLenderSelect" class="input" style="width:auto;min-width:235px;">
+                <option value="buyer_self">Buyer Direct Cash (8.5% base · Dynamic)</option>
+                <option value="lender_a" selected>Lender A (9.5% base p.a.)</option>
                 <option value="lender_b">Lender B (11.0% base p.a.)</option>
               </select>
               <span id="rateBuyerContext" class="rate-hint">Selected buyer: Metro Retail (Rating A)</span>
@@ -1875,20 +1920,29 @@
       // =========================================================================
       // STORAGE KEYS, ACCOUNTS & CONSTANTS
       // =========================================================================
-      const CHAIN_STORAGE_KEY = 'vajas_chain_v5';
-      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v5';
-      const KYC_STORAGE_KEY = 'vajas_kyc_records_v5';
-      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v5';
+      const CHAIN_STORAGE_KEY = 'vajas_chain_v8';
+      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v8';
+      const KYC_STORAGE_KEY = 'vajas_kyc_records_v8';
+      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v8';
       const THEME_KEY = 'vajas_theme_v1';
-      const SESSION_KEY = 'vajas_session_v5';
+      const SESSION_KEY = 'vajas_session_v8';
       const DIFFICULTY_PREFIX = '00';
 
       const RATING_SPREADS = { A: 0, B: 3, C: 6 };
-      const LENDER_BASE_RATES = { lender_a: 9.5, lender_b: 11 };
+      const LENDER_BASE_RATES = { lender_a: 9.5, lender_b: 11, buyer_self: 8.5 };
+      const BUYER_CREDIT_LIMITS = { A: 800000, B: 500000, C: 250000 };
 
-      function getLenderName(lenderId) {
+      function computeDueDateIso(isoTimestamp, termsDays) {
+        const d = new Date(isoTimestamp);
+        if (Number.isNaN(d.getTime())) return '—';
+        d.setUTCDate(d.getUTCDate() + (Number(termsDays) || 0));
+        return d.toISOString().slice(0, 10);
+      }
+
+      function getLenderName(lenderId, buyerName) {
         if (lenderId === 'lender_a') return 'Lender A';
         if (lenderId === 'lender_b') return 'Lender B';
+        if (lenderId === 'buyer_self') return buyerName ? `Buyer Direct Cash (${buyerName})` : 'Buyer Direct Cash';
         if (lenderId === 'none') return 'Direct Pay Only';
         return lenderId || '—';
       }
@@ -2052,25 +2106,32 @@
       //   c) ECDSA P-256 signature verifies against actor's registered public key
       // =========================================================================
       const ROLE_PERMISSIONS = {
-        ISSUE:           { roles: ['seller'],      label: 'Issue invoice',               reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
-        ACCEPT:          { roles: ['buyer'],       label: 'Accept invoice',              reason: 'Only the invoice buyer can accept an invoice' },
-        REQUEST_FINANCE: { roles: ['buyer'],       label: 'Request finance & pick lender', reason: 'Only the invoice buyer can request financing and nominate a lender (R13)' },
-        FINANCE:         { roles: ['lender'],      label: 'Finance invoice',             reason: 'Only the buyer-nominated Lender can finance an invoice' },
-        SETTLE:          { roles: ['buyer'],       label: 'Pay invoice',                 reason: 'Only the invoice buyer can pay/settle an invoice' },
-        KYC_VERIFY:      { roles: ['kyc_officer'], label: 'Verify KYC',                  reason: 'Only the Compliance Officer can verify KYC (R12)' },
-        KYC_REJECT:      { roles: ['kyc_officer'], label: 'Reject KYC',                  reason: 'Only the Compliance Officer can reject KYC (R12)' }
+        ISSUE:                   { roles: ['seller'],      label: 'Issue tax invoice',           reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
+        ACCEPT:                  { roles: ['buyer'],       label: 'Accept invoice',              reason: 'Only the invoice buyer can accept an invoice' },
+        DISPUTE:                 { roles: ['buyer'],       label: 'Dispute invoice',             reason: 'Only the invoice buyer can dispute an unaccepted invoice' },
+        SELLER_REQUEST_DISCOUNT: { roles: ['seller'],      label: 'Request early pay offer',     reason: 'Only Seller (Sharma Textiles) can request early discounted payment from Buyer (R15)' },
+        REQUEST_FINANCE:         { roles: ['buyer'],       label: 'Offer lender or direct cash', reason: 'Only the invoice buyer can pick a lender or offer Buyer Direct Cash (R13)' },
+        SELLER_APPROVE_DISCOUNT: { roles: ['seller'],      label: 'Accept discounted payout',    reason: 'Only Seller (Sharma Textiles) can accept or decline a discounted early payout (R14)' },
+        SELLER_DECLINE_DISCOUNT: { roles: ['seller'],      label: 'Decline discounted payout',   reason: 'Only Seller (Sharma Textiles) can accept or decline a discounted early payout (R14)' },
+        FINANCE:                 { roles: ['lender'],      label: 'Finance invoice',             reason: 'Only the buyer-nominated Lender can finance an invoice' },
+        SETTLE_DISCOUNTED:       { roles: ['buyer'],       label: 'Pay discounted early cash',   reason: 'Only the invoice buyer can pay approved Buyer Direct Cash (R10/R15)' },
+        SETTLE:                  { roles: ['buyer'],       label: 'Pay invoice',                 reason: 'Only the invoice buyer can pay/settle an invoice' },
+        KYC_VERIFY:              { roles: ['kyc_officer'], label: 'Verify KYC',                  reason: 'Only the Compliance Officer can verify KYC (R12)' },
+        KYC_REJECT:              { roles: ['kyc_officer'], label: 'Reject KYC',                  reason: 'Only the Compliance Officer can reject KYC (R12)' }
       };
 
       const ACCESS_MATRIX_ROWS = [
-        { key: 'ISSUE',           action: 'Issue invoice',                         permitted: 'Seller',                       roles: ['seller'] },
-        { key: 'ACCEPT',          action: 'Accept invoice (debt confirmation)',    permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
-        { key: 'REQUEST_FINANCE', action: 'Request financing & choose lender',     permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
-        { key: 'FINANCE',         action: 'Finance invoice (requested lender)',    permitted: 'Nominated Lender (A or B)',     roles: ['lender'] },
-        { key: 'SETTLE',          action: 'Pay invoice',                           permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
-        { key: 'KYC_OP',          action: 'Verify or reject KYC',                  permitted: 'Compliance Officer',           roles: ['kyc_officer'] },
-        { key: 'KYC_VW',          action: 'View KYC status',                       permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
-        { key: 'VIEW',            action: 'View chain, balances, QR, JSON',        permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
-        { key: 'VERIFY',          action: 'Run validity / passport check',         permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] }
+        { key: 'ISSUE',           action: 'Issue GST tax invoice & E-Way Bill (R16)', permitted: 'Seller',                       roles: ['seller'] },
+        { key: 'ACCEPT',          action: 'Accept or dispute invoice',                permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'SELLER_REQ',      action: 'Request early discounted payment',         permitted: 'Seller (Optional nudge · R15)', roles: ['seller'] },
+        { key: 'REQUEST_FINANCE', action: 'Choose Lender OR offer Direct Cash',       permitted: 'Invoice\'s own Buyer (R13)',    roles: ['buyer'] },
+        { key: 'SELLER_DISC',     action: 'Accept / decline discounted payout',       permitted: 'Seller (R14)',                 roles: ['seller'] },
+        { key: 'FINANCE',         action: 'Finance invoice (exposure cap R17)',       permitted: 'Nominated Lender (A or B)',     roles: ['lender'] },
+        { key: 'SETTLE',          action: 'Pay invoice (maturity or direct disc.)',   permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'KYC_OP',          action: 'Verify or reject KYC',                     permitted: 'Compliance Officer',           roles: ['kyc_officer'] },
+        { key: 'KYC_VW',          action: 'View KYC status',                          permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
+        { key: 'VIEW',            action: 'View chain, balances, QR, JSON',           permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
+        { key: 'VERIFY',          action: 'Run validity / passport check',            permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] }
       ];
 
       let chain = [];
@@ -2150,19 +2211,24 @@
         return sha256(canonicalKycString(rec));
       }
 
-      function canonicalInvoiceCore(invNo, sellerId, buyerId, faceValue, terms, salt) {
+      function canonicalInvoiceCore(invNo, sellerId, buyerId, faceValue, terms, taxableValue, gstRate, gstAmount, ewayBillNo, itemDesc, salt) {
         return JSON.stringify({
           invoiceNo: invNo,
           sellerId,
           buyerId,
           faceValue: Number(faceValue),
           terms: Number(terms),
+          taxableValue: Number(taxableValue ?? faceValue),
+          gstRate: Number(gstRate ?? 0),
+          gstAmount: Number(gstAmount ?? 0),
+          ewayBillNo: String(ewayBillNo || ''),
+          itemDesc: String(itemDesc || ''),
           salt: String(salt)
         });
       }
 
-      async function computeInvoiceFingerprint(invNo, sellerId, buyerId, faceValue, terms, salt) {
-        return sha256(canonicalInvoiceCore(invNo, sellerId, buyerId, faceValue, terms, salt));
+      async function computeInvoiceFingerprint(invNo, sellerId, buyerId, faceValue, terms, taxableValue, gstRate, gstAmount, ewayBillNo, itemDesc, salt) {
+        return sha256(canonicalInvoiceCore(invNo, sellerId, buyerId, faceValue, terms, taxableValue, gstRate, gstAmount, ewayBillNo, itemDesc, salt));
       }
 
       function formatPassportId(fingerprintHex) {
@@ -2201,6 +2267,12 @@
           rating: b.rating || '',
           amount: Number(b.amount || 0),
           terms: Number(b.terms || 0),
+          taxableValue: Number(b.taxableValue || 0),
+          gstRate: Number(b.gstRate || 0),
+          gstAmount: Number(b.gstAmount || 0),
+          ewayBillNo: b.ewayBillNo || '',
+          itemDesc: b.itemDesc || '',
+          disputeReason: b.disputeReason || '',
           baseRate: Number(b.baseRate || 0),
           spread: Number(b.spread || 0),
           effectiveRate: Number(b.effectiveRate || 0),
@@ -2227,6 +2299,12 @@
           rating: b.rating || '',
           amount: Number(b.amount || 0),
           terms: Number(b.terms || 0),
+          taxableValue: Number(b.taxableValue || 0),
+          gstRate: Number(b.gstRate || 0),
+          gstAmount: Number(b.gstAmount || 0),
+          ewayBillNo: b.ewayBillNo || '',
+          itemDesc: b.itemDesc || '',
+          disputeReason: b.disputeReason || '',
           baseRate: Number(b.baseRate || 0),
           spread: Number(b.spread || 0),
           effectiveRate: Number(b.effectiveRate || 0),
@@ -2418,6 +2496,7 @@
         });
 
         const invoices = {};
+        const financedExposure = { buyer: 0, buyer_b: 0, buyer_c: 0 };
 
         for (const b of blocks) {
           const amt = Number(b.amount) || 0;
@@ -2451,12 +2530,25 @@
               buyerRating: kycState[b.buyerId || 'buyer'] ? kycState[b.buyerId || 'buyer'].rating : 'A',
               faceValue: amt,
               terms: Number(b.terms),
+              taxableValue: Number(b.taxableValue ?? amt),
+              gstRate: Number(b.gstRate ?? 0),
+              gstAmount: Number(b.gstAmount ?? 0),
+              ewayBillNo: b.ewayBillNo || '',
+              itemDesc: b.itemDesc || 'B2B Trade Goods',
+              issueTimestamp: b.timestamp,
+              dueDate: computeDueDateIso(b.timestamp, Number(b.terms)),
+              disputeReason: '',
+              disputedSig: null,
               salt: b.salt || '',
               status: 'ISSUED',
               holderId: 'seller',
               holderName: 'Sharma Textiles',
               nominatedLenderId: null,
               nominatedLenderName: null,
+              quotedBaseRate: null,
+              quotedSpread: null,
+              quotedEffRate: null,
+              quotedAdvance: null,
               financedById: null,
               financedByName: null,
               baseRate: null,
@@ -2477,6 +2569,12 @@
                 prevHash: b.prevHash,
                 amount: amt,
                 terms: Number(b.terms),
+                taxableValue: Number(b.taxableValue ?? amt),
+                gstRate: Number(b.gstRate ?? 0),
+                gstAmount: Number(b.gstAmount ?? 0),
+                ewayBillNo: b.ewayBillNo || '',
+                itemDesc: b.itemDesc || 'B2B Trade Goods',
+                disputeReason: '',
                 baseRate: 0,
                 spread: 0,
                 effectiveRate: 0,
@@ -2485,10 +2583,43 @@
               }],
               issuedSig: shortSig,
               acceptedSig: null,
+              sellerReqSig: null,
               finReqSig: null,
+              sellerOfferSig: null,
+              sellerDeclinedSig: null,
               financedSig: null,
               paidSig: null
             };
+          } else if (b.action === 'DISPUTE' && invoices[key]) {
+            const inv = invoices[key];
+            inv.status = 'DISPUTED';
+            inv.disputeReason = b.disputeReason || 'Short delivery / tax mismatch';
+            inv.disputedSig = shortSig;
+            inv.events.push({
+              action: 'DISPUTE',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              taxableValue: 0,
+              gstRate: 0,
+              gstAmount: 0,
+              ewayBillNo: '',
+              itemDesc: '',
+              disputeReason: inv.disputeReason,
+              baseRate: 0,
+              spread: 0,
+              effectiveRate: 0,
+              buyerId: b.buyerId || inv.buyerId,
+              nominatedLenderId: '',
+              fingerprint: b.fingerprint
+            });
           } else if (b.action === 'ACCEPT' && invoices[key]) {
             invoices[key].status = 'ACCEPTED';
             invoices[key].acceptedSig = shortSig;
@@ -2511,14 +2642,11 @@
               nominatedLenderId: '',
               fingerprint: b.fingerprint
             });
-          } else if (b.action === 'REQUEST_FINANCE' && invoices[key]) {
-            const nomId = b.nominatedLenderId || 'lender_a';
-            invoices[key].status = 'FINANCE_REQUESTED';
-            invoices[key].nominatedLenderId = nomId;
-            invoices[key].nominatedLenderName = getLenderName(nomId);
-            invoices[key].finReqSig = shortSig;
+          } else if (b.action === 'SELLER_REQUEST_DISCOUNT' && invoices[key]) {
+            invoices[key].status = 'SELLER_REQUESTED_DISCOUNT';
+            invoices[key].sellerReqSig = shortSig;
             invoices[key].events.push({
-              action: 'REQUEST_FINANCE',
+              action: 'SELLER_REQUEST_DISCOUNT',
               actorId: b.actorId,
               actor: b.actor,
               blockIndex: b.index,
@@ -2533,7 +2661,83 @@
               spread: 0,
               effectiveRate: 0,
               buyerId: b.buyerId || invoices[key].buyerId,
+              nominatedLenderId: '',
+              fingerprint: b.fingerprint
+            });
+          } else if (b.action === 'REQUEST_FINANCE' && invoices[key]) {
+            const nomId = b.nominatedLenderId || 'lender_a';
+            const inv = invoices[key];
+            inv.status = 'FINANCE_REQUESTED';
+            inv.nominatedLenderId = nomId;
+            inv.nominatedLenderName = getLenderName(nomId, inv.buyerName);
+            inv.finReqSig = shortSig;
+            inv.events.push({
+              action: 'REQUEST_FINANCE',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: 0,
+              spread: 0,
+              effectiveRate: 0,
+              buyerId: b.buyerId || inv.buyerId,
               nominatedLenderId: nomId,
+              fingerprint: b.fingerprint
+            });
+          } else if (b.action === 'SELLER_APPROVE_DISCOUNT' && invoices[key]) {
+            const inv = invoices[key];
+            inv.status = 'DISCOUNT_APPROVED';
+            inv.sellerOfferSig = shortSig;
+            inv.quotedBaseRate = Number(b.baseRate);
+            inv.quotedSpread = Number(b.spread);
+            inv.quotedEffRate = Number(b.effectiveRate);
+            inv.quotedAdvance = amt;
+            inv.events.push({
+              action: 'SELLER_APPROVE_DISCOUNT',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: Number(b.baseRate),
+              spread: Number(b.spread),
+              effectiveRate: Number(b.effectiveRate),
+              buyerId: b.buyerId || inv.buyerId,
+              nominatedLenderId: b.nominatedLenderId || inv.nominatedLenderId || '',
+              fingerprint: b.fingerprint
+            });
+          } else if (b.action === 'SELLER_DECLINE_DISCOUNT' && invoices[key]) {
+            const inv = invoices[key];
+            inv.status = 'DISCOUNT_DECLINED';
+            inv.sellerDeclinedSig = shortSig;
+            inv.events.push({
+              action: 'SELLER_DECLINE_DISCOUNT',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: 0,
+              spread: 0,
+              effectiveRate: 0,
+              buyerId: b.buyerId || inv.buyerId,
+              nominatedLenderId: b.nominatedLenderId || inv.nominatedLenderId || '',
               fingerprint: b.fingerprint
             });
           } else if (b.action === 'FINANCE' && invoices[key]) {
@@ -2542,6 +2746,7 @@
             const lenderName = lenderId === 'lender_b' ? 'Lender B' : 'Lender A';
             balances[lenderId] -= amt;
             balances.seller += amt;
+            financedExposure[inv.buyerId] = (financedExposure[inv.buyerId] || 0) + inv.faceValue;
 
             inv.status = 'FINANCED';
             inv.holderId = lenderId;
@@ -2572,9 +2777,46 @@
               buyerId: b.buyerId || inv.buyerId,
               fingerprint: b.fingerprint
             });
+          } else if (b.action === 'SETTLE_DISCOUNTED' && invoices[key]) {
+            const inv = invoices[key];
+            balances[inv.buyerId] -= amt;
+            balances.seller += amt;
+            inv.status = 'SETTLED';
+            inv.holderId = inv.buyerId;
+            inv.holderName = `${inv.buyerName} (Early Cash)`;
+            inv.financedById = 'buyer_self';
+            inv.financedByName = `Buyer Direct Cash (${inv.buyerName})`;
+            inv.baseRate = Number(b.baseRate);
+            inv.spread = Number(b.spread);
+            inv.effectiveRate = Number(b.effectiveRate);
+            inv.payoutAmount = amt;
+            inv.lenderGain = inv.faceValue - amt;
+            inv.paidSig = shortSig;
+            inv.events.push({
+              action: 'SETTLE_DISCOUNTED',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: Number(b.baseRate),
+              spread: Number(b.spread),
+              effectiveRate: Number(b.effectiveRate),
+              buyerId: b.buyerId || inv.buyerId,
+              nominatedLenderId: 'buyer_self',
+              fingerprint: b.fingerprint
+            });
           } else if (b.action === 'SETTLE' && invoices[key]) {
             const inv = invoices[key];
             const receiverId = inv.holderId || 'seller';
+            if (inv.financedById && inv.financedById !== 'buyer_self') {
+              financedExposure[inv.buyerId] = Math.max(0, (financedExposure[inv.buyerId] || 0) - inv.faceValue);
+            }
             balances[inv.buyerId] -= amt;
             balances[receiverId] += amt;
             inv.status = 'SETTLED';
@@ -2603,13 +2845,14 @@
         return {
           balances,
           kycState,
+          financedExposure,
           invoices: Object.values(invoices).reverse()
         };
       }
 
       // Check business/KYC/rate/buyer rules on a single block given prefix state (enforced during replay & validation!)
       function evaluateBlockBusinessRules(b, prefixBlocks) {
-        const { balances, kycState, invoices } = replayLedger(prefixBlocks);
+        const { balances, kycState, financedExposure, invoices } = replayLedger(prefixBlocks);
         const key = (b.invoiceNo || '').toUpperCase();
         const inv = invoices.find((x) => x.invoiceNo.toUpperCase() === key);
 
@@ -2635,11 +2878,34 @@
           if (!kycState[b.buyerId] || kycState[b.buyerId].status !== 'VERIFIED') {
             return { ok: false, reason: `Rejected (R9): ${getPartyName(b.buyerId)} is not KYC verified (status: ${kycState[b.buyerId] ? kycState[b.buyerId].status : 'Unknown'}).` };
           }
+          // R16: GST calculation integrity & mandatory E-Way Bill when invoice total > Rs 50,000
+          const taxVal = Number(b.taxableValue ?? b.amount);
+          const gRate = Number(b.gstRate ?? 0);
+          const gAmt = Number(b.gstAmount ?? 0);
+          const expectedGst = Math.round(taxVal * gRate / 100);
+          if (gAmt !== expectedGst || taxVal + gAmt !== Number(b.amount)) {
+            return { ok: false, reason: `Rejected (R16): GST math mismatch (taxable ${formatINR(taxVal)} + ${gRate}% GST ${formatINR(expectedGst)} must equal ${formatINR(taxVal + expectedGst)}).` };
+          }
+          if (Number(b.amount) > 50000 && !(b.ewayBillNo || '').trim()) {
+            return { ok: false, reason: `Rejected (R16): E-Way Bill No. is mandatory under GST rules when total invoice value exceeds ₹50,000.` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'DISPUTE') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status !== 'ISSUED') {
+            return { ok: false, reason: `Rejected: ${b.invoiceNo} can only be disputed while awaiting initial acceptance (status: ${inv.status}).` };
+          }
+          if (b.actorId !== inv.buyerId) {
+            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can dispute ${b.invoiceNo}.` };
+          }
           return { ok: true };
         }
 
         if (b.action === 'ACCEPT') {
           if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status === 'DISPUTED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} is disputed ("${inv.disputeReason}") and cannot be accepted.` };
           if (inv.status !== 'ISSUED') return { ok: false, reason: `Rejected: ${b.invoiceNo} is not awaiting acceptance.` };
           // R10: Invoice's own buyer only
           if (b.actorId !== inv.buyerId) {
@@ -2655,30 +2921,81 @@
           return { ok: true };
         }
 
+        if (b.action === 'SELLER_REQUEST_DISCOUNT') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status !== 'ACCEPTED') {
+            return { ok: false, reason: `Rejected (R15): Early payment can only be requested after ${inv.buyerName} accepts ${b.invoiceNo} (and before a financing offer is made).` };
+          }
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          return { ok: true };
+        }
+
         if (b.action === 'REQUEST_FINANCE') {
           if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
-          if (inv.status === 'ISSUED') return { ok: false, reason: `Rejected (R2): ${inv.buyerName} must accept ${b.invoiceNo} before requesting financing.` };
-          if (inv.status === 'FINANCE_REQUESTED') return { ok: false, reason: `Rejected: Financing already requested for ${b.invoiceNo} (${inv.nominatedLenderName}).` };
+          if (inv.status === 'DISPUTED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} is under dispute ("${inv.disputeReason}") and cannot be financed.` };
+          if (inv.status === 'ISSUED') return { ok: false, reason: `Rejected (R2): ${inv.buyerName} must accept ${b.invoiceNo} before offering financing.` };
+          if (inv.status === 'FINANCE_REQUESTED' || inv.status === 'DISCOUNT_APPROVED') {
+            return { ok: false, reason: `Rejected: Financing offer already active for ${b.invoiceNo} (${inv.nominatedLenderName}).` };
+          }
           if (inv.status === 'FINANCED') return { ok: false, reason: `Rejected (R3): ${b.invoiceNo} is already financed.` };
           if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
           // R10: Own buyer only
           if (b.actorId !== inv.buyerId) {
-            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can request financing for ${b.invoiceNo}.` };
+            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can choose a lender or offer direct cash for ${b.invoiceNo}.` };
           }
-          // R13: Valid buyer-selected lender
+          // R13: Valid buyer-selected option (Lender A, Lender B, or Buyer Direct Cash)
           const nomId = b.nominatedLenderId;
-          if (!['lender_a', 'lender_b'].includes(nomId)) {
-            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} must choose Lender A or Lender B when requesting financing.` };
+          if (!['lender_a', 'lender_b', 'buyer_self'].includes(nomId)) {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} must choose Lender A, Lender B, or Buyer Direct Cash.` };
           }
-          // R9: KYC gate for buyer, seller, and chosen lender
+          // R9: KYC gate for buyer, seller, and chosen external lender
           if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
             return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
           }
           if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
             return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
           }
-          if (!kycState[nomId] || kycState[nomId].status !== 'VERIFIED') {
+          if (nomId !== 'buyer_self' && (!kycState[nomId] || kycState[nomId].status !== 'VERIFIED')) {
             return { ok: false, reason: `Rejected (R9): Chosen financier ${getLenderName(nomId)} is not KYC verified.` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'SELLER_APPROVE_DISCOUNT') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status !== 'FINANCE_REQUESTED' || !inv.nominatedLenderId) {
+            return { ok: false, reason: `Rejected (R14): ${b.invoiceNo} has no active financing offer to accept.` };
+          }
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
+          }
+          if (inv.nominatedLenderId !== 'buyer_self' && (!kycState[inv.nominatedLenderId] || kycState[inv.nominatedLenderId].status !== 'VERIFIED')) {
+            return { ok: false, reason: `Rejected (R9): ${inv.nominatedLenderName} is not KYC verified.` };
+          }
+          // R11: Verify the discounted offer matches buyer-chosen option base rate + buyer spread
+          const expectedBase = LENDER_BASE_RATES[inv.nominatedLenderId];
+          const buyerRating = kycState[inv.buyerId].rating || 'A';
+          const expectedSpread = RATING_SPREADS[buyerRating];
+          const expectedEff = expectedBase + expectedSpread;
+          const expectedAdvance = computeAdvance(inv.faceValue, expectedEff, inv.terms);
+          if (Number(b.baseRate) !== expectedBase || Number(b.spread) !== expectedSpread || Number(b.effectiveRate) !== expectedEff || Number(b.amount) !== expectedAdvance) {
+            return { ok: false, reason: `Rejected (R11): Seller discount confirmation must match ${inv.nominatedLenderName} (${expectedEff}% effective -> ${formatINR(expectedAdvance)}).` };
+          }
+          return { ok: true };
+        }
+
+        if (b.action === 'SELLER_DECLINE_DISCOUNT') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status !== 'FINANCE_REQUESTED') {
+            return { ok: false, reason: `Rejected (R14): ${b.invoiceNo} has no active financing offer to decline.` };
+          }
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
           }
           return { ok: true };
         }
@@ -2687,12 +3004,22 @@
           if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
           if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
           if (inv.status === 'FINANCED') return { ok: false, reason: `Rejected (R3): Double financing blocked — ${b.invoiceNo} was already financed by ${inv.financedByName}.` };
+          if (inv.status === 'DISPUTED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} is under dispute ("${inv.disputeReason}") and cannot be financed.` };
           if (inv.status === 'ISSUED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} has not been accepted by ${inv.buyerName} yet.` };
-          // R13: Separate Finance Request required + only buyer-chosen lender may finance
-          if (inv.status !== 'FINANCE_REQUESTED' || !inv.nominatedLenderId) {
-            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} accepted ${b.invoiceNo} but has not submitted a Request for Finance yet.` };
+          if (inv.status === 'ACCEPTED' || inv.status === 'SELLER_REQUESTED_DISCOUNT') {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} has not nominated a lender for ${b.invoiceNo} yet.` };
           }
-          if (b.actorId !== inv.nominatedLenderId) {
+          if (inv.status === 'DISCOUNT_DECLINED') {
+            return { ok: false, reason: `Rejected (R14): Sharma Textiles declined the early discount on ${b.invoiceNo} and chose to hold for full ${formatINR(inv.faceValue)} at maturity.` };
+          }
+          if (inv.status === 'FINANCE_REQUESTED') {
+            return { ok: false, reason: `Rejected (R14): ${inv.buyerName} made a financing offer, but Sharma Textiles has not accepted the discounted payout yet.` };
+          }
+          if (inv.nominatedLenderId === 'buyer_self') {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} offered Buyer Direct Cash (Dynamic Discounting) — external lenders cannot disburse.` };
+          }
+          // R13: Only buyer-nominated lender may finance once Seller has approved the discount (DISCOUNT_APPROVED)
+          if (inv.status !== 'DISCOUNT_APPROVED' || b.actorId !== inv.nominatedLenderId) {
             return { ok: false, reason: `Rejected (R13): ${inv.buyerName} requested financing from ${inv.nominatedLenderName} for ${b.invoiceNo} — ${getPartyName(b.actorId)} is not authorized.` };
           }
           // R9: KYC gate for lender, seller, buyer
@@ -2704,6 +3031,13 @@
           }
           if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
             return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          // R17: Buyer financed exposure limit by rating
+          const ratingForCap = kycState[inv.buyerId].rating || 'A';
+          const cap = BUYER_CREDIT_LIMITS[ratingForCap] || 500000;
+          const usedCap = financedExposure[inv.buyerId] || 0;
+          if (usedCap + inv.faceValue > cap) {
+            return { ok: false, reason: `Rejected (R17): Financing ${b.invoiceNo} (${formatINR(inv.faceValue)}) would exceed ${inv.buyerName}'s Rating ${ratingForCap} exposure cap (${formatINR(usedCap)} used / ${formatINR(cap)} limit).` };
           }
           // R11: Base rate matches lender's rate + buyer rating spread and advance matches formula
           const expectedBase = LENDER_BASE_RATES[b.actorId];
@@ -2724,9 +3058,41 @@
           return { ok: true };
         }
 
+        if (b.action === 'SETTLE_DISCOUNTED') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
+          if (b.actorId !== inv.buyerId) {
+            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can pay ${b.invoiceNo}.` };
+          }
+          if (inv.nominatedLenderId !== 'buyer_self') {
+            return { ok: false, reason: `Rejected (R15): Dynamic discounting settlement applies only when ${inv.buyerName} offered Buyer Direct Cash.` };
+          }
+          if (inv.status !== 'DISCOUNT_APPROVED') {
+            return { ok: false, reason: `Rejected (R14): Sharma Textiles must accept the discounted early cash offer before paying.` };
+          }
+          if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
+          }
+          const expectedBase = LENDER_BASE_RATES.buyer_self;
+          const buyerRating = kycState[inv.buyerId].rating || 'A';
+          const expectedSpread = RATING_SPREADS[buyerRating];
+          const expectedEff = expectedBase + expectedSpread;
+          const expectedAdvance = computeAdvance(inv.faceValue, expectedEff, inv.terms);
+          if (Number(b.baseRate) !== expectedBase || Number(b.spread) !== expectedSpread || Number(b.effectiveRate) !== expectedEff || Number(b.amount) !== expectedAdvance) {
+            return { ok: false, reason: `Rejected (R11): Discounted payment must equal ${formatINR(expectedAdvance)} (${expectedEff}% eff.).` };
+          }
+          if (Number(b.amount) > balances[inv.buyerId]) {
+            return { ok: false, reason: `Rejected (R4): ${inv.buyerName}'s balance (${formatINR(balances[inv.buyerId])}) is below ${formatINR(b.amount)}.` };
+          }
+          return { ok: true };
+        }
+
         if (b.action === 'SETTLE') {
           if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
           if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
+          if (inv.status === 'ISSUED' || inv.status === 'DISPUTED') {
+            return { ok: false, reason: `Rejected (R2): ${inv.buyerName} must accept ${b.invoiceNo} before paying (current status: ${inv.status}).` };
+          }
           if (b.actorId !== inv.buyerId) {
             return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can pay ${b.invoiceNo}.` };
           }
@@ -2843,6 +3209,12 @@
           rating: fields.rating || '',
           amount: Number(fields.amount || 0),
           terms: Number(fields.terms || 0),
+          taxableValue: Number(fields.taxableValue || 0),
+          gstRate: Number(fields.gstRate || 0),
+          gstAmount: Number(fields.gstAmount || 0),
+          ewayBillNo: fields.ewayBillNo || '',
+          itemDesc: fields.itemDesc || '',
+          disputeReason: fields.disputeReason || '',
           baseRate: Number(fields.baseRate || 0),
           spread: Number(fields.spread || 0),
           effectiveRate: Number(fields.effectiveRate || 0),
@@ -2945,9 +3317,11 @@
           }, 'kyc_officer', item.ts);
         }
 
-        // Seed INV-101: Sharma Textiles -> Metro Retail (A), ₹2,00,000, 60d; Buyer chooses Lender A (9.5% base) -> ₹1,96,877
+        // Seed INV-101: Sharma Textiles -> Metro Retail (A), ₹2,00,000, 60d, E-Way Bill; Buyer chooses Lender A (9.5% base) -> ₹1,96,877
         const salt101 = 'seed101';
-        const fp101 = await computeInvoiceFingerprint('INV-101', 'seller', 'buyer', 200000, 60, salt101);
+        const desc101 = 'Combed Cotton Yarn (HSN 5205)';
+        const ewb101 = 'EWB-3310-1010-2026';
+        const fp101 = await computeInvoiceFingerprint('INV-101', 'seller', 'buyer', 200000, 60, 200000, 0, 0, ewb101, desc101, salt101);
 
         await appendSeedBlock({
           action: 'ISSUE',
@@ -2957,6 +3331,11 @@
           buyerId: 'buyer',
           amount: 200000,
           terms: 60,
+          taxableValue: 200000,
+          gstRate: 0,
+          gstAmount: 0,
+          ewayBillNo: ewb101,
+          itemDesc: desc101,
           baseRate: 0,
           spread: 0,
           effectiveRate: 0,
@@ -2996,6 +3375,22 @@
 
         const base101 = LENDER_BASE_RATES.lender_a; // 9.5%
         const adv101 = computeAdvance(200000, base101, 60); // 1,96,877
+
+        await appendSeedBlock({
+          action: 'SELLER_APPROVE_DISCOUNT',
+          invoiceNo: 'INV-101',
+          actorId: 'seller',
+          actor: 'Sharma Textiles',
+          buyerId: 'buyer',
+          nominatedLenderId: 'lender_a',
+          amount: adv101,
+          terms: 60,
+          baseRate: base101,
+          spread: 0,
+          effectiveRate: base101,
+          fingerprint: fp101
+        }, 'seller', '2026-12-15T09:07:45Z');
+
         await appendSeedBlock({
           action: 'FINANCE',
           invoiceNo: 'INV-101',
@@ -3048,6 +3443,7 @@
             sp: ev.spread,
             er: ev.effectiveRate,
             nl: ev.nominatedLenderId || '',
+            dr: ev.disputeReason || '',
             s: ev.signature,
             pk: ev.keyFingerprint
           };
@@ -3069,6 +3465,12 @@
             br: inv.buyerRating,
             amt: inv.faceValue,
             t: inv.terms,
+            tv: inv.taxableValue,
+            gr: inv.gstRate,
+            ga: inv.gstAmount,
+            ew: inv.ewayBillNo || '',
+            ds: inv.itemDesc || '',
+            dd: inv.dueDate || '',
             salt: inv.salt,
             st: inv.status,
             h: inv.holderName,
@@ -3098,6 +3500,11 @@
             b: passportObj.inv.b,
             a: passportObj.inv.amt,
             t: passportObj.inv.t,
+            tv: passportObj.inv.tv,
+            gr: passportObj.inv.gr,
+            ga: passportObj.inv.ga,
+            ew: passportObj.inv.ew || '',
+            ds: passportObj.inv.ds || '',
             x: passportObj.inv.salt
           },
           k: passportObj.k,
@@ -3109,6 +3516,7 @@
             sp: ev.sp,
             er: ev.er,
             nl: ev.nl || '',
+            dr: ev.dr || '',
             ts: ev.ts,
             ph: ev.ph,
             bh: ev.bh,
@@ -3225,7 +3633,11 @@
         // Normalize full compact QR ('i','e','k') or downloaded JSON ('inv','ev','k')
         const isCompactQr = Boolean(data.i && data.e);
         const invInfo = isCompactQr
-          ? { no: data.i.n, s: data.i.s, b: data.i.b, amt: data.i.a, t: data.i.t, salt: data.i.x }
+          ? {
+              no: data.i.n, s: data.i.s, b: data.i.b, amt: data.i.a, t: data.i.t,
+              tv: data.i.tv, gr: data.i.gr, ga: data.i.ga, ew: data.i.ew || '', ds: data.i.ds || '',
+              salt: data.i.x
+            }
           : (data.inv || {});
         const keyMap = data.k || {};
         const events = isCompactQr ? data.e : (data.ev || []);
@@ -3241,7 +3653,11 @@
         }
 
         // Step (a): Recompute fingerprint and match passport ID
-        const recomputedFp = await computeInvoiceFingerprint(invInfo.no, invInfo.s, invInfo.b, invInfo.amt, invInfo.t, invInfo.salt);
+        const recomputedFp = await computeInvoiceFingerprint(
+          invInfo.no, invInfo.s, invInfo.b, invInfo.amt, invInfo.t,
+          invInfo.tv ?? invInfo.amt, invInfo.gr ?? 0, invInfo.ga ?? 0, invInfo.ew || '', invInfo.ds || '',
+          invInfo.salt
+        );
         const recomputedPassportId = formatPassportId(recomputedFp);
         const fpMatches = recomputedPassportId === passportId;
         if (!fpMatches) {
@@ -3259,6 +3675,7 @@
         for (let idx = 0; idx < events.length; idx++) {
           const ev = events[idx];
           const rawPub = keyMap[ev.a];
+          const isIssueEv = ev.t === 'ISSUE';
           const canonicalBlockShape = {
             action: ev.t,
             invoiceNo: invInfo.no,
@@ -3270,6 +3687,12 @@
             rating: '',
             amount: Number(ev.m),
             terms: Number(invInfo.t),
+            taxableValue: isIssueEv ? Number(invInfo.tv ?? invInfo.amt) : 0,
+            gstRate: isIssueEv ? Number(invInfo.gr ?? 0) : 0,
+            gstAmount: isIssueEv ? Number(invInfo.ga ?? 0) : 0,
+            ewayBillNo: isIssueEv ? (invInfo.ew || '') : '',
+            itemDesc: isIssueEv ? (invInfo.ds || '') : '',
+            disputeReason: ev.t === 'DISPUTE' ? (ev.dr || '') : '',
             baseRate: Number(ev.br || 0),
             spread: Number(ev.sp || 0),
             effectiveRate: Number(ev.er || 0),
@@ -3421,7 +3844,7 @@
         }).join('');
       }
 
-      function renderBalances(balances, kycState, isValid) {
+      function renderBalances(balances, kycState, isValid, financedExposure) {
         const grid = document.getElementById('balancesGrid');
         const note = document.getElementById('balancesIntegrityNote');
         const total = Object.values(balances).reduce((a, b) => a + b, 0);
@@ -3443,6 +3866,13 @@
           const kInfo = kycState[p.id] || { status: 'PENDING', rating: '' };
           const kMeta = kycBadgeMeta(kInfo.status);
           const ratingLabel = p.role === 'buyer' ? ` · Rating ${kInfo.rating || '—'}` : '';
+          const exposureLine = p.role === 'buyer'
+            ? (() => {
+                const used = (financedExposure && financedExposure[p.id]) || 0;
+                const cap = BUYER_CREDIT_LIMITS[kInfo.rating || 'A'] || 250000;
+                return `<div class="balance-delta num" style="font-size:11px;margin-top:2px;">Financed Exposure (R17): ${formatINR(used)} / ${formatINR(cap)}</div>`;
+              })()
+            : '';
 
           return `
             <article class="balance-card ${isMe ? 'active-party' : ''}">
@@ -3451,6 +3881,7 @@
                 <span class="role-tag">${isMe ? 'You · ' + escapeHtml(p.roleLabel) : escapeHtml(p.roleLabel)}${escapeHtml(ratingLabel)}</span>
               </div>
               <div class="balance-amount num">${formatINR(current)}</div>
+              ${exposureLine}
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
                 <span class="balance-delta num ${deltaClass}">${escapeHtml(deltaText)} · <span class="mono">pk:${escapeHtml(fp)}</span></span>
                 <span class="status-pill ${kMeta.cls}">${escapeHtml(kMeta.label)}</span>
@@ -3535,7 +3966,7 @@
         const forgeryBtn = document.getElementById('forgeryAttemptBtn');
         const wrongRoleBtn = document.getElementById('wrongRoleAttemptBtn');
 
-        ['invNoInput', 'invBuyerSelect', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
+        ['invNoInput', 'invBuyerSelect', 'invItemDescInput', 'invAmountInput', 'invGstSelect', 'invTermsSelect', 'invEwayBillInput'].forEach((id) => {
           document.getElementById(id).disabled = !isSeller;
         });
 
@@ -3552,14 +3983,14 @@
         if (isSeller) {
           issueBtn.disabled = false;
           issueBtn.className = 'btn btn-primary';
-          issueBtn.textContent = 'Issue Invoice (Sign as Seller)';
+          issueBtn.textContent = 'Issue Tax Invoice (Sign as Seller)';
           issueNote.classList.add('hidden');
           forgeryBtn.classList.remove('hidden');
         } else {
           issueBtn.disabled = true;
           issueBtn.className = 'btn btn-locked';
           issueBtn.textContent = 'Seller only';
-          issueNote.textContent = `Blocked for ${currentSession.roleLabel}: Only Seller (Sharma Textiles) can issue invoices.`;
+          issueNote.textContent = `Blocked for ${currentSession.roleLabel}: Only Seller (Sharma Textiles) can issue tax invoices.`;
           issueNote.classList.remove('hidden');
           forgeryBtn.classList.add('hidden');
         }
@@ -3586,24 +4017,39 @@
 
         const lenderId = document.getElementById('previewLenderSelect').value || 'lender_a';
         const baseRate = LENDER_BASE_RATES[lenderId] || 9.5;
-        const amt = Number(document.getElementById('invAmountInput').value) || 200000;
+        const taxVal = Number(document.getElementById('invAmountInput').value) || 200000;
+        const gstRate = Number(document.getElementById('invGstSelect').value || 0);
+        const gstAmt = Math.round((taxVal * gstRate) / 100);
+        const amt = Math.round(taxVal) + gstAmt;
+        const ewbVal = (document.getElementById('invEwayBillInput').value || '').trim();
+        const halfGst = gstAmt / 2;
+
+        const gstBanner = document.getElementById('gstSummaryBanner');
+        if (gstBanner) {
+          const ewbStatus = amt > 50000
+            ? (ewbVal ? `E-Way Bill: ${escapeHtml(ewbVal)} ✓` : '⚠ E-Way Bill REQUIRED > ₹50,000 (R16)')
+            : 'E-Way Bill optional (≤ ₹50,000)';
+          gstBanner.innerHTML = `GST Tax Breakup: Taxable <strong>${formatINR(taxVal)}</strong> + ${gstRate}% GST (${formatINR(halfGst)} CGST + ${formatINR(halfGst)} SGST) = Invoice Total <strong>${formatINR(amt)}</strong> · <span>${ewbStatus}</span>`;
+        }
+
         const terms = Number(document.getElementById('invTermsSelect').value) || 60;
         const effRate = baseRate + spread;
         const advance = computeAdvance(amt, effRate, terms);
-        const gain = Math.max(0, Math.round(amt) - advance);
+        const gain = Math.max(0, amt - advance);
 
+        const advSelf = computeAdvance(amt, LENDER_BASE_RATES.buyer_self + spread, terms);
         const advA = computeAdvance(amt, LENDER_BASE_RATES.lender_a + spread, terms);
         const advB = computeAdvance(amt, LENDER_BASE_RATES.lender_b + spread, terms);
 
         document.getElementById('rateBuyerContext').textContent =
-          `Buyer: ${buyerMeta.name} (Rating ${rating}, KYC ${buyerKyc.status}) · Lender A advance ${formatINR(advA)} vs Lender B ${formatINR(advB)}`;
+          `Buyer: ${buyerMeta.name} (Rating ${rating}, KYC ${buyerKyc.status}) · Financing on ${formatINR(amt)} Total -> Buyer Cash ${formatINR(advSelf)} vs Lender A ${formatINR(advA)} vs Lender B ${formatINR(advB)}`;
 
         document.getElementById('rateBreakdown').innerHTML = `
           <div class="rate-chip"><span>${escapeHtml(getLenderName(lenderId))} base</span><strong>${baseRate}% p.a.</strong></div>
           <div class="rate-chip"><span>Rating ${escapeHtml(rating)} spread</span><strong>+${spread}%</strong></div>
           <div class="rate-chip"><span>Effective rate</span><strong>${effRate}% p.a.</strong></div>
-          <div class="rate-chip"><span>Advance paid</span><strong>${formatINR(advance)}</strong></div>
-          <div class="rate-chip"><span>Lender gain</span><strong>${formatINR(gain)}</strong></div>
+          <div class="rate-chip"><span>Early payout</span><strong>${formatINR(advance)}</strong></div>
+          <div class="rate-chip"><span>Discount / savings</span><strong>${formatINR(gain)}</strong></div>
         `;
       }
 
@@ -3620,26 +4066,44 @@
         list.innerHTML = invoices.map((inv) => {
           let pillClass = 'status-neutral';
           let statusLabel = 'Issued (Awaiting Acceptance)';
-          if (inv.status === 'ACCEPTED') {
+          if (inv.status === 'DISPUTED') {
+            pillClass = 'status-broken';
+            statusLabel = `Disputed (${inv.disputeReason || 'Trade Hold'})`;
+          } else if (inv.status === 'ACCEPTED') {
             pillClass = 'status-untrusted';
-            statusLabel = 'Accepted (Direct Pay or Request Finance)';
+            statusLabel = 'Accepted (Maturity Pay or Early Offer)';
+          } else if (inv.status === 'SELLER_REQUESTED_DISCOUNT') {
+            pillClass = 'status-untrusted';
+            statusLabel = 'Seller Requested Early Discount';
           } else if (inv.status === 'FINANCE_REQUESTED') {
             pillClass = 'status-untrusted';
-            statusLabel = `Finance Requested · ${inv.nominatedLenderName}`;
+            statusLabel = `Offer Pending Seller OK · ${inv.nominatedLenderName}`;
+          } else if (inv.status === 'DISCOUNT_APPROVED') {
+            pillClass = 'status-valid';
+            statusLabel = inv.nominatedLenderId === 'buyer_self'
+              ? `Seller Approved · Awaiting ${inv.buyerName} Early Pay`
+              : `Discount Approved · Ready for ${inv.nominatedLenderName}`;
+          } else if (inv.status === 'DISCOUNT_DECLINED') {
+            pillClass = 'status-neutral';
+            statusLabel = 'Discount Declined · Counter-Offer or Hold';
           } else if (inv.status === 'FINANCED') {
             pillClass = 'status-valid';
             statusLabel = `Financed by ${inv.financedByName}`;
           } else if (inv.status === 'SETTLED') {
             pillClass = 'status-neutral';
-            statusLabel = `Settled · Paid to ${inv.holderName}`;
+            statusLabel = inv.financedById === 'buyer_self'
+              ? `Settled Early (Dynamic Discount by ${inv.buyerName})`
+              : `Settled · Paid to ${inv.holderName}`;
           }
 
           const liveBuyerKyc = kycState[inv.buyerId] || { rating: inv.buyerRating || 'A', status: 'PENDING' };
           const liveRating = liveBuyerKyc.rating || 'A';
           const liveSpread = RATING_SPREADS[liveRating] ?? 0;
 
+          const effSelf = LENDER_BASE_RATES.buyer_self + liveSpread;
           const effA = LENDER_BASE_RATES.lender_a + liveSpread;
           const effB = LENDER_BASE_RATES.lender_b + liveSpread;
+          const advSelf = computeAdvance(inv.faceValue, effSelf, inv.terms);
           const advA = computeAdvance(inv.faceValue, effA, inv.terms);
           const advB = computeAdvance(inv.faceValue, effB, inv.terms);
 
@@ -3647,20 +4111,35 @@
           const previewBase = LENDER_BASE_RATES[targetLenderId] || 9.5;
           const previewEff = previewBase + liveSpread;
           const previewAdv = computeAdvance(inv.faceValue, previewEff, inv.terms);
+          const previewDiscountCost = Math.max(0, inv.faceValue - previewAdv);
 
           const rateSummary = inv.effectiveRate !== null
             ? `Effective ${inv.effectiveRate}% (Base ${inv.baseRate}% + ${inv.spread}% for Rating ${liveRating})`
-            : inv.status === 'FINANCE_REQUESTED'
-              ? `Requested ${inv.nominatedLenderName}: ${previewBase}% + ${liveSpread}% = ${previewEff}% -> ${formatINR(previewAdv)}`
-              : `Rating ${liveRating} (+${liveSpread}%): Lender A ${effA}% (${formatINR(advA)}) · Lender B ${effB}% (${formatINR(advB)})`;
+            : inv.status === 'DISPUTED'
+              ? `Disputed by ${inv.buyerName} (${inv.disputeReason || 'Trade Dispute'})`
+              : (inv.status === 'FINANCE_REQUESTED' || inv.status === 'DISCOUNT_APPROVED')
+                ? `${inv.nominatedLenderName}: ${previewBase}% + ${liveSpread}% = ${previewEff}% -> ${formatINR(previewAdv)} (${formatINR(previewDiscountCost)} discount)`
+                : inv.status === 'DISCOUNT_DECLINED'
+                  ? `Seller declined ${previewEff}% · Counter-offer lower rate or pay full ${formatINR(inv.faceValue)}`
+                  : `Rating ${liveRating} (+${liveSpread}%): Buyer Cash ${effSelf}% (${formatINR(advSelf)}) · Lender A ${effA}% (${formatINR(advA)}) · Lender B ${effB}% (${formatINR(advB)})`;
 
           const payoutText = inv.payoutAmount !== null
-            ? `Seller received ${formatINR(inv.payoutAmount)} now`
-            : inv.status === 'FINANCE_REQUESTED'
-              ? `Awaiting ${inv.nominatedLenderName} disbursement (${formatINR(previewAdv)})`
-              : inv.status === 'ACCEPTED'
-                ? 'No financing requested yet (optional)'
-                : `Awaiting ${inv.buyerName}'s acceptance first`;
+            ? `Seller received ${formatINR(inv.payoutAmount)} (${formatINR(inv.lenderGain || 0)} discount)`
+            : inv.status === 'DISPUTED'
+              ? 'Invoice frozen due to buyer trade dispute — cannot accept, finance, or settle'
+              : inv.status === 'DISCOUNT_APPROVED'
+                ? (inv.nominatedLenderId === 'buyer_self'
+                  ? `Seller approved ${formatINR(previewAdv)} direct cash · Awaiting ${inv.buyerName} payment`
+                  : `Seller approved ${formatINR(previewAdv)} early payout · Awaiting ${inv.nominatedLenderName}`)
+                : inv.status === 'FINANCE_REQUESTED'
+                  ? `Awaiting Sharma Textiles to accept or decline ${formatINR(previewAdv)}`
+                  : inv.status === 'SELLER_REQUESTED_DISCOUNT'
+                    ? `Sharma Textiles requested early pay — Buyer can pick Buyer Direct Cash or a Lender`
+                    : inv.status === 'DISCOUNT_DECLINED'
+                      ? `Seller declined last offer — Buyer can counter-offer (e.g. Direct Cash) or hold for full ${formatINR(inv.faceValue)}`
+                      : inv.status === 'ACCEPTED'
+                        ? 'Optional: Seller may ask Buyer for early pay, or Buyer may offer Lender / Direct Cash'
+                        : `Awaiting ${inv.buyerName}'s acceptance first`;
 
           let actionsHtml = '';
           let restrictionNote = '';
@@ -3668,59 +4147,127 @@
           if (role === 'buyer') {
             const isOwnBuyer = userId === inv.buyerId;
             const canAccept = inv.status === 'ISSUED';
-            const canReqFinance = inv.status === 'ACCEPTED';
-            const canPay = inv.status !== 'SETTLED';
-            const acceptBtnHtml = canAccept
-              ? `<button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Accept as ' + escapeHtml(inv.buyerName) : 'Accept (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
-              : `<button class="btn btn-locked" type="button" disabled>Accepted ✓</button>`;
+            const canOfferEarlyPay = inv.status === 'ACCEPTED' || inv.status === 'SELLER_REQUESTED_DISCOUNT' || inv.status === 'DISCOUNT_DECLINED';
+            const canPayDiscounted = inv.status === 'DISCOUNT_APPROVED' && inv.nominatedLenderId === 'buyer_self';
+            const canPay = inv.status !== 'SETTLED' && inv.status !== 'ISSUED' && inv.status !== 'DISPUTED';
 
-            const reqFinanceHtml = canReqFinance
-              ? `<select class="input" data-lender-select="${escapeHtml(inv.invoiceNo)}" aria-label="Choose lender to request finance for ${escapeHtml(inv.invoiceNo)}" style="flex:1 1 250px;" ${isOwnBuyer ? '' : 'disabled'}>
-                   <option value="lender_a">Lender A — ${effA}% eff. (${formatINR(advA)} advance)</option>
+            const acceptBtnHtml = canAccept
+              ? `<button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Accept as ' + escapeHtml(inv.buyerName) : 'Accept (' + escapeHtml(inv.buyerName) + ' only)'}</button>
+                 <button class="btn btn-danger-outline" type="button" data-action="dispute" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Raise Dispute' : 'Dispute (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
+              : inv.status === 'DISPUTED'
+                ? `<button class="btn btn-locked" type="button" disabled>Disputed ✕</button>`
+                : `<button class="btn btn-locked" type="button" disabled>Accepted ✓</button>`;
+
+            const offerEarlyHtml = canOfferEarlyPay
+              ? `<select class="input" data-lender-select="${escapeHtml(inv.invoiceNo)}" aria-label="Choose lender or direct cash for ${escapeHtml(inv.invoiceNo)}" style="flex:1 1 265px;" ${isOwnBuyer ? '' : 'disabled'}>
+                   <option value="buyer_self">Buyer Direct Cash (Dynamic) — ${effSelf}% (${formatINR(advSelf)})</option>
+                   <option value="lender_a" selected>Lender A — ${effA}% eff. (${formatINR(advA)} advance)</option>
                    <option value="lender_b">Lender B — ${effB}% eff. (${formatINR(advB)} advance)</option>
                  </select>
-                 <button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="requestFinance" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Request Finance (Optional)' : 'Request Finance (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
-              : (inv.status === 'FINANCE_REQUESTED'
-                ? `<button class="btn btn-locked" type="button" disabled>Requested: ${escapeHtml(inv.nominatedLenderName)}</button>`
+                 <button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="requestFinance" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? (inv.status === 'DISCOUNT_DECLINED' ? 'Counter-Offer Lender / Direct Cash' : (inv.status === 'SELLER_REQUESTED_DISCOUNT' ? 'Respond with Lender / Direct Cash' : 'Offer Financing / Direct Cash')) : 'Buyer Offer (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
+              : ((inv.status === 'FINANCE_REQUESTED' || inv.status === 'DISCOUNT_APPROVED')
+                ? `<button class="btn btn-locked" type="button" disabled>Offered: ${escapeHtml(inv.nominatedLenderName)}</button>`
                 : '');
+
+            const earlyPaySelfBtnHtml = canPayDiscounted
+              ? `<button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="settleDiscounted" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? `Pay Early Discounted (${formatINR(previewAdv)} · Save ${formatINR(previewDiscountCost)})` : `Pay Discounted (${escapeHtml(inv.buyerName)} only)`}</button>`
+              : '';
+
+            const payBtnLabel = inv.status === 'SETTLED'
+              ? 'Settled (Closed — R6)'
+              : inv.status === 'DISPUTED'
+                ? 'Blocked (Disputed)'
+                : inv.status === 'ISSUED'
+                  ? 'Pay Full (Accept first)'
+                  : (isOwnBuyer ? `Pay Full ${formatINR(inv.faceValue)} to ${escapeHtml(inv.holderName)}` : `Pay (${escapeHtml(inv.buyerName)} only)`);
 
             actionsHtml = `
               ${acceptBtnHtml}
-              ${reqFinanceHtml}
+              ${offerEarlyHtml}
+              ${earlyPaySelfBtnHtml}
               <button class="btn ${canPay && isOwnBuyer ? 'btn-valid' : 'btn-locked'}" type="button" data-action="settle" data-inv="${escapeHtml(inv.invoiceNo)}">
-                ${!canPay ? 'Settled (Closed — R6)' : (isOwnBuyer ? `Pay ${formatINR(inv.faceValue)} to ${escapeHtml(inv.holderName)}` : `Pay (${escapeHtml(inv.buyerName)} only)`)}
+                ${payBtnLabel}
               </button>
             `;
             restrictionNote = isOwnBuyer
-              ? (canReqFinance
-                ? `Accepted! Either Pay ${formatINR(inv.faceValue)} directly when due, OR separately Request Finance by picking Lender A (9.5% base) / Lender B (11% base).`
-                : `You are ${inv.buyerName} (this invoice's buyer). Step 1: Accept Invoice; Step 2 (Optional): Request Finance or Pay directly.`)
-              : `Viewing as ${currentSession.name}. Only ${inv.buyerName} can accept, request finance, or pay this invoice (Rule R10).`;
+              ? (inv.status === 'DISPUTED'
+                ? `You disputed ${inv.invoiceNo} (${inv.disputeReason || 'Trade Hold'}). All financing & settlement actions are frozen.`
+                : canPayDiscounted
+                  ? `Sharma Textiles approved your ${formatINR(previewAdv)} Buyer Direct Cash offer! Pay early now to save ${formatINR(previewDiscountCost)}.`
+                  : inv.status === 'DISCOUNT_DECLINED'
+                    ? `Sharma Textiles declined your last discount offer. Counter-offer a better rate (e.g., Buyer Direct Cash ${effSelf}%) OR pay full ${formatINR(inv.faceValue)} on due date.`
+                    : inv.status === 'SELLER_REQUESTED_DISCOUNT'
+                      ? `Sharma Textiles requested early discounted payment! Choose Buyer Direct Cash (8.5% base) OR nominate Lender A / Lender B.`
+                      : canOfferEarlyPay
+                        ? `Accepted! Pay full ${formatINR(inv.faceValue)} on due date, OR offer early cash (Buyer Direct Cash 8.5% / Lender A 9.5% / Lender B 11%).`
+                        : inv.status === 'FINANCE_REQUESTED'
+                          ? `Offer sent (${inv.nominatedLenderName}). Awaiting Sharma Textiles' approval to accept ${formatINR(previewAdv)} (Rule R14).`
+                          : `You are ${inv.buyerName} (this invoice's buyer). Accept or Raise Dispute first.`)
+              : `Viewing as ${currentSession.name}. Only ${inv.buyerName} can accept, dispute, offer early financing, or pay this invoice (Rule R10).`;
           } else if (role === 'lender') {
             const lenderLabel = userId === 'lender_b' ? 'Lender B' : 'Lender A';
             const myBase = LENDER_BASE_RATES[userId] || 9.5;
             const myEff = myBase + liveSpread;
-            const isNominatedForMe = inv.status === 'FINANCE_REQUESTED' && inv.nominatedLenderId === userId;
+            const isApprovedForMe = inv.status === 'DISCOUNT_APPROVED' && inv.nominatedLenderId === userId;
             actionsHtml = `
-              <button class="btn ${isNominatedForMe ? 'btn-primary' : 'btn-locked'}" type="button" data-action="finance" data-inv="${escapeHtml(inv.invoiceNo)}">
+              <button class="btn ${isApprovedForMe ? 'btn-primary' : 'btn-locked'}" type="button" data-action="finance" data-inv="${escapeHtml(inv.invoiceNo)}">
                 Finance as ${escapeHtml(lenderLabel)} (${myEff}%)
               </button>
             `;
-            if (inv.status === 'ISSUED') {
+            if (inv.status === 'DISPUTED') {
+              restrictionNote = `Blocked (Trade Dispute): ${inv.buyerName} disputed ${inv.invoiceNo}. Lenders cannot finance disputed goods.`;
+            } else if (inv.status === 'ISSUED') {
               restrictionNote = `Awaiting ${inv.buyerName}'s acceptance (Rule R2).`;
-            } else if (inv.status === 'ACCEPTED') {
-              restrictionNote = `${inv.buyerName} accepted the invoice, but has not requested financing yet (Rule R13).`;
+            } else if (inv.status === 'ACCEPTED' || inv.status === 'SELLER_REQUESTED_DISCOUNT') {
+              restrictionNote = inv.status === 'SELLER_REQUESTED_DISCOUNT'
+                ? `Sharma Textiles requested early pay, awaiting ${inv.buyerName} to pick a Lender (Rule R13).`
+                : `${inv.buyerName} accepted the invoice, but has not requested financing yet (Rule R13).`;
             } else if (inv.status === 'FINANCE_REQUESTED') {
-              restrictionNote = isNominatedForMe
-                ? `${inv.buyerName} requested financing from you (${lenderLabel}) at ${myEff}% effective! Ready to disburse.`
-                : `Blocked (R13): ${inv.buyerName} requested ${inv.nominatedLenderName}. Clicking demonstrates R13 rejection.`;
+              restrictionNote = `Pending Seller Approval (R14): ${inv.buyerName} offered ${inv.nominatedLenderName}, awaiting Sharma Textiles to accept ${formatINR(previewAdv)}. Clicking demonstrates R14 rejection.`;
+            } else if (inv.status === 'DISCOUNT_DECLINED') {
+              restrictionNote = `Blocked (R14): Sharma Textiles declined the last offer. Awaiting Buyer counter-offer or maturity settlement.`;
+            } else if (inv.status === 'DISCOUNT_APPROVED') {
+              restrictionNote = inv.nominatedLenderId === 'buyer_self'
+                ? `Blocked (R13): ${inv.buyerName} & Seller agreed on Buyer Direct Cash (Dynamic Discounting) — external lenders cannot disburse.`
+                : isApprovedForMe
+                  ? `Approved by BOTH ${inv.buyerName} & Sharma Textiles! Ready to disburse ${formatINR(previewAdv)} at ${myEff}% effective.`
+                  : `Blocked (R13): ${inv.buyerName} requested ${inv.nominatedLenderName} (Seller approved). Clicking demonstrates R13 rejection.`;
             } else if (inv.status === 'FINANCED') {
               restrictionNote = `Already financed by ${inv.financedByName}. Clicking demonstrates double-financing rejection (R3).`;
             } else {
               restrictionNote = `Settled & closed (R6).`;
             }
           } else if (role === 'seller') {
-            restrictionNote = `Seller view: ${inv.buyerName} accepts first, then optionally requests financing from a chosen lender (R10/R13).`;
+            if (inv.status === 'DISPUTED') {
+              restrictionNote = `Buyer (${inv.buyerName}) raised a trade dispute (${inv.disputeReason || 'Trade Hold'}). Early financing and settlement are paused.`;
+            } else if (inv.status === 'ACCEPTED') {
+              actionsHtml = `
+                <button class="btn btn-primary" type="button" data-action="requestEarlyPay" data-inv="${escapeHtml(inv.invoiceNo)}">
+                  Request Early Discounted Payment
+                </button>
+              `;
+              restrictionNote = `${inv.buyerName} accepted ${inv.invoiceNo}. You can wait for full ${formatINR(inv.faceValue)} on due date, OR ask ${inv.buyerName} to offer early discounted cash / pick a lender (R15).`;
+            } else if (inv.status === 'SELLER_REQUESTED_DISCOUNT') {
+              restrictionNote = `Early payment request sent to ${inv.buyerName}! Awaiting ${inv.buyerName} to offer Direct Cash or choose Lender A / B.`;
+            } else if (inv.status === 'FINANCE_REQUESTED') {
+              actionsHtml = `
+                <button class="btn btn-primary" type="button" data-action="approveDiscount" data-inv="${escapeHtml(inv.invoiceNo)}">
+                  Accept Early Payout (${formatINR(previewAdv)})
+                </button>
+                <button class="btn btn-danger-outline" type="button" data-action="declineDiscount" data-inv="${escapeHtml(inv.invoiceNo)}">
+                  Decline Discount (Counter / Hold ${formatINR(inv.faceValue)})
+                </button>
+              `;
+              restrictionNote = `${inv.buyerName} offered early financing via ${inv.nominatedLenderName} (${previewEff}% p.a.). Accept ${formatINR(previewAdv)} now (${formatINR(previewDiscountCost)} discount) OR decline and let Buyer counter-offer / hold for full ${formatINR(inv.faceValue)} (R14).`;
+            } else if (inv.status === 'DISCOUNT_APPROVED') {
+              restrictionNote = inv.nominatedLenderId === 'buyer_self'
+                ? `You approved Buyer Direct Cash (${formatINR(inv.quotedAdvance)}). Awaiting ${inv.buyerName} to execute discounted early payment.`
+                : `You approved early payout (${formatINR(inv.quotedAdvance)}). Awaiting ${inv.nominatedLenderName} disbursement; Pay belongs to ${inv.buyerName}.`;
+            } else if (inv.status === 'DISCOUNT_DECLINED') {
+              restrictionNote = `You declined early discounting. ${inv.buyerName} can send a counter-offer (e.g. Direct Cash) or pay full ${formatINR(inv.faceValue)} on due date.`;
+            } else {
+              restrictionNote = `Seller view: ${inv.buyerName} accepts first; you can then optionally request early discounted pay (R15) or review Buyer's lender/direct-cash offer (R14).`;
+            }
           } else if (role === 'kyc_officer') {
             restrictionNote = 'Compliance Officer view: use the KYC panel above to verify/reject parties.';
           } else {
@@ -3738,11 +4285,15 @@
                   <span class="inv-amount num">${formatINR(inv.faceValue)}</span>
                 </div>
                 <div class="slip-meta">
-                  <span>${escapeHtml(inv.sellerName)} → ${escapeHtml(inv.buyerName)} (Rating ${escapeHtml(liveRating)}) · ${inv.terms}d</span>
+                  <span>${escapeHtml(inv.sellerName)} → ${escapeHtml(inv.buyerName)} (Rating ${escapeHtml(liveRating)}) · ${inv.terms}d (Due ${escapeHtml(inv.dueDate || '—')})</span>
                   <span class="status-pill ${pillClass}">
                     <span class="status-dot"></span>
                     <span>${escapeHtml(statusLabel)}</span>
                   </span>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-soft);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;">
+                  <span>${escapeHtml(inv.itemDesc || 'Trade Goods')}</span>
+                  <span class="mono">Taxable ${formatINR(inv.taxableValue || inv.faceValue)} + ${inv.gstRate || 0}% GST (${formatINR(inv.gstAmount || 0)}) · EWB: ${escapeHtml(inv.ewayBillNo || 'Exempt (≤₹50k)')}</span>
                 </div>
               </div>
 
@@ -3774,22 +4325,27 @@
                       <span class="agree-sig mono">${inv.issuedSig ? 'sig:' + escapeHtml(inv.issuedSig) : 'Pending'}</span>
                     </div>
                     <div class="agree-step ${inv.acceptedSig ? 'done' : ''}">
-                      <strong>${inv.acceptedSig ? '✓' : '○'} 2. Accepted</strong>
+                      <strong>${inv.disputedSig ? '✕' : (inv.acceptedSig ? '✓' : '○')} 2. ${inv.disputedSig ? 'Disputed' : 'Accepted'}</strong>
                       <span>${escapeHtml(inv.buyerName)}</span>
-                      <span class="agree-sig mono">${inv.acceptedSig ? 'sig:' + escapeHtml(inv.acceptedSig) : 'Pending'}</span>
+                      <span class="agree-sig mono">${inv.disputedSig ? 'dispute:' + escapeHtml(inv.disputedSig) : (inv.acceptedSig ? 'sig:' + escapeHtml(inv.acceptedSig) : 'Pending')}</span>
                     </div>
-                    <div class="agree-step ${inv.finReqSig ? 'done' : ''}">
-                      <strong>${inv.finReqSig ? '✓' : '○'} 3. Fin. Req</strong>
-                      <span>${escapeHtml(inv.nominatedLenderName || 'Optional')}</span>
-                      <span class="agree-sig mono">${inv.finReqSig ? 'sig:' + escapeHtml(inv.finReqSig) : (inv.status === 'SETTLED' ? 'Skipped' : 'Optional')}</span>
+                    <div class="agree-step ${inv.sellerReqSig || inv.finReqSig ? 'done' : ''}">
+                      <strong>${inv.finReqSig ? '✓' : (inv.sellerReqSig ? '↗' : '○')} 3. Early / Offer</strong>
+                      <span>${escapeHtml(inv.nominatedLenderName || (inv.sellerReqSig ? 'Seller Nudge' : 'Optional'))}</span>
+                      <span class="agree-sig mono">${inv.finReqSig ? 'sig:' + escapeHtml(inv.finReqSig) : (inv.sellerReqSig ? 'req:' + escapeHtml(inv.sellerReqSig) : (inv.status === 'SETTLED' ? 'Skipped' : 'Optional'))}</span>
                     </div>
-                    <div class="agree-step ${inv.financedSig ? 'done' : ''}">
-                      <strong>${inv.financedSig ? '✓' : '○'} 4. Financed</strong>
-                      <span>${escapeHtml(inv.financedByName || inv.nominatedLenderName || 'Lender')}</span>
-                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : (inv.status === 'SETTLED' && !inv.finReqSig ? 'Skipped' : 'Pending')}</span>
+                    <div class="agree-step ${inv.sellerOfferSig ? 'done' : ''}">
+                      <strong>${inv.sellerOfferSig ? '✓' : (inv.sellerDeclinedSig ? '✕' : '○')} 4. Offer OK</strong>
+                      <span>Seller</span>
+                      <span class="agree-sig mono">${inv.sellerOfferSig ? 'sig:' + escapeHtml(inv.sellerOfferSig) : (inv.sellerDeclinedSig ? 'Declined' : (inv.status === 'SETTLED' && !inv.finReqSig ? 'Skipped' : 'Pending'))}</span>
+                    </div>
+                    <div class="agree-step ${inv.financedSig || (inv.financedById === 'buyer_self' && inv.paidSig) ? 'done' : ''}">
+                      <strong>${inv.financedSig || (inv.financedById === 'buyer_self' && inv.paidSig) ? '✓' : '○'} 5. Disbursed</strong>
+                      <span>${escapeHtml(inv.financedByName || inv.nominatedLenderName || 'Financier')}</span>
+                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : (inv.financedById === 'buyer_self' && inv.paidSig ? 'sig:' + escapeHtml(inv.paidSig) : ((inv.status === 'SETTLED' && !inv.finReqSig) || inv.sellerDeclinedSig ? 'Skipped' : 'Pending'))}</span>
                     </div>
                     <div class="agree-step ${inv.paidSig ? 'done' : ''}">
-                      <strong>${inv.paidSig ? '✓' : '○'} 5. Paid</strong>
+                      <strong>${inv.paidSig ? '✓' : '○'} 6. Settled</strong>
                       <span>${escapeHtml(inv.buyerName)}</span>
                       <span class="agree-sig mono">${inv.paidSig ? 'sig:' + escapeHtml(inv.paidSig) : 'Pending'}</span>
                     </div>
@@ -3865,7 +4421,11 @@
                 </div>
                 <div class="fact-box">
                   <span class="fact-label">Value, Rate &amp; Chosen Lender</span>
-                  <span class="fact-val num">${formatINR(inv.faceValue)} · ${inv.terms}d · ${inv.effectiveRate !== null ? inv.effectiveRate + '% eff.' : 'Unfinanced'} · Chosen: ${escapeHtml(inv.nominatedLenderName || 'Pending')} · Holder: ${escapeHtml(inv.holderName)}</span>
+                  <span class="fact-val num">${formatINR(inv.faceValue)} (Taxable ${formatINR(inv.taxableValue || inv.faceValue)} + ${inv.gstRate || 0}% GST) · ${inv.terms}d (Due ${escapeHtml(inv.dueDate || '—')}) · ${inv.effectiveRate !== null ? inv.effectiveRate + '% eff.' : 'Unfinanced'} · Holder: ${escapeHtml(inv.holderName)}</span>
+                </div>
+                <div class="fact-box" style="grid-column: 1 / -1;">
+                  <span class="fact-label">Goods / HSN &amp; E-Way Bill (R16)</span>
+                  <span class="fact-val mono">${escapeHtml(inv.itemDesc || 'Trade Goods')} · EWB: ${escapeHtml(inv.ewayBillNo || 'Exempt (≤ ₹50,000)')}</span>
                 </div>
               </div>
 
@@ -3920,12 +4480,23 @@
         const qrRendered = renderQrSvg(qrData.url, qrData.ecLevel);
         const isCompleted = inv.status === 'SETTLED';
 
+        const isDynamicSettled = inv.financedById === 'buyer_self' || inv.events.some((e) => e.action === 'SETTLE_DISCOUNTED');
         const orderedMilestones = [
-          { action: 'ISSUE', label: '1. Issued (Seller)' },
-          { action: 'ACCEPT', label: '2. Accepted (Buyer)' },
-          { action: 'REQUEST_FINANCE', label: '3. Finance Requested (Buyer · Optional)' },
-          { action: 'FINANCE', label: '4. Financed (Chosen Lender)' },
-          { action: 'SETTLE', label: '5. Paid (Buyer)' }
+          { action: 'ISSUE', label: '1. Issued Tax Invoice (Seller)' },
+          inv.status === 'DISPUTED'
+            ? { action: 'DISPUTE', label: '2. Disputed by Buyer (Frozen)' }
+            : { action: 'ACCEPT', label: '2. Accepted (Buyer)' },
+          ...(inv.events.some((e) => e.action === 'SELLER_REQUEST_DISCOUNT')
+            ? [{ action: 'SELLER_REQUEST_DISCOUNT', label: '2b. Early Payment Request (Seller · R15)' }]
+            : []),
+          { action: 'REQUEST_FINANCE', label: '3. Early Offer / Lender Choice (Buyer)' },
+          { action: 'SELLER_APPROVE_DISCOUNT', label: '4. Discount Approved (Seller · R14)' },
+          ...(isDynamicSettled
+            ? [{ action: 'SETTLE_DISCOUNTED', label: '5. Direct Discounted Settlement (Buyer)' }]
+            : [
+                { action: 'FINANCE', label: '5. Financed (Approved Lender)' },
+                { action: 'SETTLE', label: '6. Paid (Buyer)' }
+              ])
         ];
 
         const trailRows = orderedMilestones.map((m) => {
@@ -3952,7 +4523,7 @@
         container.innerHTML = `
           <div class="print-doc-head">
             <div>
-              <h1 style="margin:0;font-size:18px;">VAJAS Signed Invoice Document</h1>
+              <h1 style="margin:0;font-size:18px;">VAJAS Signed GST Tax Invoice Document</h1>
               <div>Passport ID: <strong class="mono">${escapeHtml(inv.passportId)}</strong> · Invoice: <strong class="mono">${escapeHtml(inv.invoiceNo)}</strong></div>
               <div>Document Status: <strong>${isCompleted ? 'SETTLED (COMPLETED)' : 'IN PROGRESS (' + escapeHtml(inv.status) + ')'}</strong></div>
             </div>
@@ -3961,9 +4532,10 @@
 
           <div class="print-grid">
             <div class="print-box">
-              <strong>Invoice &amp; Pricing</strong><br/>
-              Face Value: <strong>${formatINR(inv.faceValue)}</strong> · Terms: ${inv.terms} days<br/>
-              Current Holder: <strong>${escapeHtml(inv.holderName)}</strong><br/>
+              <strong>Tax Invoice, GST &amp; Pricing</strong><br/>
+              Goods / HSN: ${escapeHtml(inv.itemDesc || 'Trade Goods')} · EWB: <span class="mono">${escapeHtml(inv.ewayBillNo || 'Exempt')}</span><br/>
+              Taxable: <strong>${formatINR(inv.taxableValue || inv.faceValue)}</strong> + ${inv.gstRate || 0}% GST (${formatINR(inv.gstAmount || 0)}) = Total: <strong>${formatINR(inv.faceValue)}</strong><br/>
+              Terms: ${inv.terms} days (Due ${escapeHtml(inv.dueDate || '—')}) · Holder: <strong>${escapeHtml(inv.holderName)}</strong><br/>
               ${rateText}
             </div>
             <div class="print-box">
@@ -4060,7 +4632,7 @@
         if (validation.isValid) {
           banner.className = 'chain-banner valid';
           bannerTitle.textContent = 'Chain valid: all hashes, links & signatures match';
-          bannerSub.textContent = 'Every block passes SHA-256 PoW (00), prevHash linking, R1–R13 checks, and ECDSA P-256 verification.';
+          bannerSub.textContent = 'Every block passes SHA-256 PoW (00), prevHash linking, R1–R17 checks, and ECDSA P-256 verification.';
           remineAllBtn.style.display = 'none';
         } else {
           banner.className = 'chain-banner broken';
@@ -4106,17 +4678,26 @@
                </div>`
             : '';
 
-          const extraMeta = b.action === 'FINANCE'
+          const extraMeta = (b.action === 'FINANCE' || b.action === 'SELLER_APPROVE_DISCOUNT' || b.action === 'SETTLE_DISCOUNTED')
             ? `Base ${b.baseRate}% + Spread ${b.spread}% = ${b.effectiveRate}% eff.`
-            : b.action === 'REQUEST_FINANCE'
-              ? `Requested lender: ${getLenderName(b.nominatedLenderId || '')}`
-              : (b.terms ? `${b.terms}d` : '—');
+            : b.action === 'ISSUE'
+              ? `${b.gstRate || 0}% GST (Taxable ${formatINR(b.taxableValue || b.amount)}) · EWB: ${b.ewayBillNo || 'Exempt'} · ${b.terms}d`
+              : b.action === 'DISPUTE'
+                ? `Dispute reason: ${b.disputeReason || 'Trade quality/quantity hold'}`
+                : b.action === 'REQUEST_FINANCE'
+                  ? `Offered: ${getLenderName(b.nominatedLenderId || '')}`
+                  : b.action === 'SELLER_REQUEST_DISCOUNT'
+                    ? 'Seller requested early discounted payment'
+                    : b.action === 'SELLER_DECLINE_DISCOUNT'
+                      ? 'Seller declined discount (hold for maturity)'
+                      : (b.terms ? `${b.terms}d` : '—');
 
+          const hasEditableRate = b.action === 'FINANCE' || b.action === 'SETTLE_DISCOUNTED' || b.action === 'SELLER_APPROVE_DISCOUNT';
           const tamperControls = idx > 0
             ? `<div class="tamper-row">
                  <input id="tamperInput-${idx}" class="input num" type="number" value="${Number(b.amount)}" aria-label="Tamper amount for block ${idx}" />
                  <button class="btn btn-danger-outline" type="button" data-action="tamper" data-idx="${idx}">Change amount</button>
-                 ${b.action === 'FINANCE' ? `<input id="tamperRateInput-${idx}" class="input num" type="number" step="0.5" value="${Number(b.effectiveRate)}" aria-label="Tamper effective rate for block ${idx}" style="max-width:95px;" /><button class="btn btn-danger-outline" type="button" data-action="tamperRate" data-idx="${idx}">Change rate</button>` : ''}
+                 ${hasEditableRate ? `<input id="tamperRateInput-${idx}" class="input num" type="number" step="0.5" value="${Number(b.effectiveRate)}" aria-label="Tamper effective rate for block ${idx}" style="max-width:95px;" /><button class="btn btn-danger-outline" type="button" data-action="tamperRate" data-idx="${idx}">Change rate</button>` : ''}
                  ${v.state !== 'valid' ? `<button class="btn btn-amber" type="button" data-action="remine" data-idx="${idx}">Re-mine from #${idx}</button>` : ''}
                </div>`
             : '';
@@ -4184,11 +4765,11 @@
           navPill.innerHTML = `<span class="status-dot"></span><span>Chain Broken</span>`;
         }
 
-        const { balances, kycState, invoices } = replayLedger(chain);
+        const { balances, kycState, financedExposure, invoices } = replayLedger(chain);
         if (!renderAuthView(kycState)) return;
 
         renderAccessMatrix();
-        renderBalances(balances, kycState, validation.isValid);
+        renderBalances(balances, kycState, validation.isValid, financedExposure);
         await renderKycPanel(kycState);
         renderRoleControls(kycState);
         updateRatePreview(kycState);
@@ -4216,29 +4797,51 @@
 
         const rawNo = document.getElementById('invNoInput').value.trim().toUpperCase();
         const buyerId = document.getElementById('invBuyerSelect').value || 'buyer';
-        const amount = Math.round(Number(document.getElementById('invAmountInput').value));
+        const itemDesc = document.getElementById('invItemDescInput').value.trim() || 'Trade Goods (HSN 5205)';
+        const taxableValue = Math.round(Number(document.getElementById('invAmountInput').value));
+        const gstRate = Number(document.getElementById('invGstSelect').value || 0);
+        const gstAmount = Math.round((taxableValue * gstRate) / 100);
+        const totalAmount = taxableValue + gstAmount;
+        const ewayBillNo = document.getElementById('invEwayBillInput').value.trim().toUpperCase();
         const terms = Number(document.getElementById('invTermsSelect').value);
 
         if (!rawNo) {
           showAlert('Please enter an invoice number (e.g. INV-103).');
           return;
         }
-        if (!Number.isFinite(amount) || amount <= 0) {
-          showAlert('Please enter a valid invoice amount greater than ₹0.');
+        if (!Number.isFinite(taxableValue) || taxableValue <= 0) {
+          showAlert('Please enter a valid taxable invoice amount greater than ₹0.');
           return;
         }
 
         isBusy = true;
         try {
           const salt = String(Date.now());
-          const fp = await computeInvoiceFingerprint(rawNo, 'seller', buyerId, amount, terms, salt);
+          const fp = await computeInvoiceFingerprint(
+            rawNo,
+            'seller',
+            buyerId,
+            totalAmount,
+            terms,
+            taxableValue,
+            gstRate,
+            gstAmount,
+            ewayBillNo,
+            itemDesc,
+            salt
+          );
           const res = await proposeSignedAction({
             action: 'ISSUE',
             invoiceNo: rawNo,
             claimedActorId: 'seller',
             signingPrivateJwk: simKeys.seller.privateJwk,
             buyerId,
-            amount,
+            amount: totalAmount,
+            taxableValue,
+            gstRate,
+            gstAmount,
+            ewayBillNo,
+            itemDesc,
             terms,
             fingerprint: fp,
             salt
@@ -4249,10 +4852,45 @@
             if (match) {
               document.getElementById('invNoInput').value = match[1] + (Number(match[2]) + 1);
             }
-            showAlert(`Signed & mined: ${rawNo} issued to ${getPartyName(buyerId)} for ${formatINR(amount)}.`, true);
+            showAlert(
+              `Signed & mined: ${rawNo} issued to ${getPartyName(buyerId)} · Total ${formatINR(totalAmount)} (${formatINR(taxableValue)} + ${gstRate}% GST${ewayBillNo ? ', EWB ' + ewayBillNo : ''}).`,
+              true
+            );
           } else {
             showAlert(res.reason);
           }
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleDispute(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'DISPUTE',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
+            disputeReason: 'Quantity / Quality Dispute Hold',
+            amount: inv.faceValue,
+            terms: inv.terms,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(
+            res.ok
+              ? `Signed & mined: ${inv.buyerName} raised a trade dispute on ${inv.invoiceNo}. Acceptance, financing & settlement are frozen.`
+              : res.reason,
+            res.ok
+          );
         } finally {
           isBusy = false;
         }
@@ -4287,6 +4925,35 @@
         }
       }
 
+      async function handleSellerRequestDiscount(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'SELLER_REQUEST_DISCOUNT',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
+            nominatedLenderId: '',
+            amount: inv.faceValue,
+            terms: inv.terms,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(res.ok
+            ? `Signed & mined: Sharma Textiles requested an early discounted payment offer from ${inv.buyerName} on ${inv.invoiceNo}.`
+            : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
       async function handleRequestFinance(invoiceNo) {
         if (isBusy) return;
         hideAlert();
@@ -4312,8 +4979,54 @@
           });
           await renderAll();
           showAlert(res.ok
-            ? `Signed & mined: ${inv.buyerName} requested financing for ${inv.invoiceNo} from ${getLenderName(nominatedLenderId)}.`
+            ? `Signed & mined: ${inv.buyerName} offered ${getLenderName(nominatedLenderId, inv.buyerName)} on ${inv.invoiceNo}. Awaiting Seller acceptance (R14).`
             : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleSellerDiscountDecision(invoiceNo, approve) {
+        if (isBusy) return;
+        hideAlert();
+        const { kycState, invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        const lenderId = inv.nominatedLenderId || 'lender_a';
+        const baseRate = LENDER_BASE_RATES[lenderId] || 9.5;
+        const buyerRating = (kycState[inv.buyerId] && kycState[inv.buyerId].rating) || 'A';
+        const spread = RATING_SPREADS[buyerRating] ?? 0;
+        const effectiveRate = baseRate + spread;
+        const advance = computeAdvance(inv.faceValue, effectiveRate, inv.terms);
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: approve ? 'SELLER_APPROVE_DISCOUNT' : 'SELLER_DECLINE_DISCOUNT',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
+            nominatedLenderId: lenderId,
+            amount: approve ? advance : inv.faceValue,
+            terms: inv.terms,
+            baseRate: approve ? baseRate : 0,
+            spread: approve ? spread : 0,
+            effectiveRate: approve ? effectiveRate : 0,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          if (res.ok) {
+            showAlert(
+              approve
+                ? `Signed & mined: Sharma Textiles accepted early payout ${formatINR(advance)} (${effectiveRate}% eff.) via ${inv.nominatedLenderName}.`
+                : `Signed & mined: Sharma Textiles declined the early discount on ${inv.invoiceNo} and will wait for full ${formatINR(inv.faceValue)} at maturity.`,
+              true
+            );
+          } else {
+            showAlert(res.reason, false);
+          }
         } finally {
           isBusy = false;
         }
@@ -4349,6 +5062,47 @@
           });
           await renderAll();
           showAlert(res.ok ? `Signed & mined: ${currentSession.name} financed ${inv.invoiceNo} at ${effectiveRate}% (${formatINR(advance)}).` : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleSettleDiscounted(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { kycState, invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
+        const baseRate = LENDER_BASE_RATES.buyer_self;
+        const buyerRating = (kycState[inv.buyerId] && kycState[inv.buyerId].rating) || 'A';
+        const spread = RATING_SPREADS[buyerRating] ?? 0;
+        const effectiveRate = baseRate + spread;
+        const earlyPayAmt = computeAdvance(inv.faceValue, effectiveRate, inv.terms);
+
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'SETTLE_DISCOUNTED',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
+            nominatedLenderId: 'buyer_self',
+            amount: earlyPayAmt,
+            terms: inv.terms,
+            baseRate,
+            spread,
+            effectiveRate,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(
+            res.ok
+              ? `Signed & mined: ${inv.buyerName} settled ${inv.invoiceNo} early via Buyer Direct Cash (${formatINR(earlyPayAmt)} at ${effectiveRate}% eff., saving ${formatINR(inv.faceValue - earlyPayAmt)}).`
+              : res.reason,
+            res.ok
+          );
         } finally {
           isBusy = false;
         }
@@ -4633,12 +5387,15 @@
           saveAllState();
           document.getElementById('invNoInput').value = 'INV-103';
           document.getElementById('invBuyerSelect').value = 'buyer';
+          document.getElementById('invItemDescInput').value = 'Cotton Yarn Lot #42 (HSN 5205)';
           document.getElementById('invAmountInput').value = '200000';
+          document.getElementById('invGstSelect').value = '12';
           document.getElementById('invTermsSelect').value = '60';
+          document.getElementById('invEwayBillInput').value = 'EWB-3310-9481-2026';
           document.getElementById('previewLenderSelect').value = 'lender_a';
           await renderAll();
           if (currentSession) {
-            showAlert('Demo reset: recreated ECDSA keys, Genesis registry, KYC records (QuickBazaar Pending), and INV-101.', true);
+            showAlert('Demo reset: recreated ECDSA keys, Genesis registry, KYC records (QuickBazaar Pending), and GST tax invoice INV-101.', true);
           }
         } finally {
           isBusy = false;
@@ -4662,7 +5419,7 @@
       document.getElementById('wrongRoleAttemptBtn').addEventListener('click', handleWrongRoleAttempt);
       document.getElementById('dismissAlertBtn').addEventListener('click', hideAlert);
 
-      ['previewLenderSelect', 'invBuyerSelect', 'invAmountInput', 'invTermsSelect'].forEach((id) => {
+      ['previewLenderSelect', 'invBuyerSelect', 'invItemDescInput', 'invAmountInput', 'invGstSelect', 'invTermsSelect', 'invEwayBillInput'].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => updateRatePreview());
         document.getElementById(id).addEventListener('change', async () => {
           updateRatePreview();
@@ -4679,8 +5436,13 @@
         const action = btn.dataset.action;
         const invNo = btn.dataset.inv;
         if (action === 'accept') await handleAccept(invNo);
+        else if (action === 'dispute') await handleDispute(invNo);
+        else if (action === 'requestEarlyPay') await handleSellerRequestDiscount(invNo);
         else if (action === 'requestFinance') await handleRequestFinance(invNo);
+        else if (action === 'approveDiscount') await handleSellerDiscountDecision(invNo, true);
+        else if (action === 'declineDiscount') await handleSellerDiscountDecision(invNo, false);
         else if (action === 'finance') await handleFinance(invNo);
+        else if (action === 'settleDiscounted') await handleSettleDiscounted(invNo);
         else if (action === 'settle') await handleSettle(invNo);
         else if (action === 'passport') {
           activePassportInvoiceNo = invNo;
@@ -4747,7 +5509,7 @@
         const validation = await validateChain(chain);
         await renderAll();
         if (validation.isValid) {
-          showAlert(`Validity check passed: all ${chain.length} blocks verified (SHA-256 PoW 00, prevHash links, R1–R13 rules, and ECDSA P-256 signatures).`, true);
+          showAlert(`Validity check passed: all ${chain.length} blocks verified (SHA-256 PoW 00, prevHash links, R1–R17 rules, and ECDSA P-256 signatures).`, true);
         } else {
           showAlert(`Validity check failed at Block ${validation.firstBrokenIndex}: ${validation.blocks[validation.firstBrokenIndex].reason}`);
         }
