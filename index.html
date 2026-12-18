@@ -528,7 +528,7 @@
 
     .lifecycle-bar {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
@@ -1031,7 +1031,7 @@
     /* Who must agree strip */
     .agree-strip {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -1591,8 +1591,9 @@
         <div class="lifecycle-bar" aria-label="Invoice lifecycle">
           <div class="life-step"><span class="life-num">1</span><span>Issue</span></div>
           <div class="life-step"><span class="life-num">2</span><span>Accept</span></div>
-          <div class="life-step"><span class="life-num">3</span><span>Finance</span></div>
-          <div class="life-step"><span class="life-num">4</span><span>Pay</span></div>
+          <div class="life-step"><span class="life-num">3</span><span>Request Fin.</span></div>
+          <div class="life-step"><span class="life-num">4</span><span>Finance</span></div>
+          <div class="life-step"><span class="life-num">5</span><span>Pay</span></div>
         </div>
       </div>
     </section>
@@ -1874,12 +1875,12 @@
       // =========================================================================
       // STORAGE KEYS, ACCOUNTS & CONSTANTS
       // =========================================================================
-      const CHAIN_STORAGE_KEY = 'vajas_chain_v4';
-      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v4';
-      const KYC_STORAGE_KEY = 'vajas_kyc_records_v4';
-      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v4';
+      const CHAIN_STORAGE_KEY = 'vajas_chain_v5';
+      const KEYS_STORAGE_KEY = 'vajas_sim_ecdsa_keys_v5';
+      const KYC_STORAGE_KEY = 'vajas_kyc_records_v5';
+      const REJECTIONS_STORAGE_KEY = 'vajas_rejections_v5';
       const THEME_KEY = 'vajas_theme_v1';
-      const SESSION_KEY = 'vajas_session_v4';
+      const SESSION_KEY = 'vajas_session_v5';
       const DIFFICULTY_PREFIX = '00';
 
       const RATING_SPREADS = { A: 0, B: 3, C: 6 };
@@ -2051,23 +2052,25 @@
       //   c) ECDSA P-256 signature verifies against actor's registered public key
       // =========================================================================
       const ROLE_PERMISSIONS = {
-        ISSUE:      { roles: ['seller'],      label: 'Issue invoice',       reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
-        ACCEPT:     { roles: ['buyer'],       label: 'Accept invoice',      reason: 'Only the invoice buyer can accept an invoice' },
-        FINANCE:    { roles: ['lender'],      label: 'Finance invoice',     reason: 'Only a Lender (Lender A or Lender B) can finance an invoice' },
-        SETTLE:     { roles: ['buyer'],       label: 'Pay invoice',         reason: 'Only the invoice buyer can pay/settle an invoice' },
-        KYC_VERIFY: { roles: ['kyc_officer'], label: 'Verify KYC',          reason: 'Only the Compliance Officer can verify KYC (R12)' },
-        KYC_REJECT: { roles: ['kyc_officer'], label: 'Reject KYC',          reason: 'Only the Compliance Officer can reject KYC (R12)' }
+        ISSUE:           { roles: ['seller'],      label: 'Issue invoice',               reason: 'Only Seller (Sharma Textiles) can issue an invoice' },
+        ACCEPT:          { roles: ['buyer'],       label: 'Accept invoice',              reason: 'Only the invoice buyer can accept an invoice' },
+        REQUEST_FINANCE: { roles: ['buyer'],       label: 'Request finance & pick lender', reason: 'Only the invoice buyer can request financing and nominate a lender (R13)' },
+        FINANCE:         { roles: ['lender'],      label: 'Finance invoice',             reason: 'Only the buyer-nominated Lender can finance an invoice' },
+        SETTLE:          { roles: ['buyer'],       label: 'Pay invoice',                 reason: 'Only the invoice buyer can pay/settle an invoice' },
+        KYC_VERIFY:      { roles: ['kyc_officer'], label: 'Verify KYC',                  reason: 'Only the Compliance Officer can verify KYC (R12)' },
+        KYC_REJECT:      { roles: ['kyc_officer'], label: 'Reject KYC',                  reason: 'Only the Compliance Officer can reject KYC (R12)' }
       };
 
       const ACCESS_MATRIX_ROWS = [
-        { key: 'ISSUE',   action: 'Issue invoice',                         permitted: 'Seller',                       roles: ['seller'] },
-        { key: 'ACCEPT',  action: 'Accept invoice & choose lender',        permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
-        { key: 'FINANCE', action: 'Finance invoice (buyer-chosen lender)', permitted: 'Nominated Lender (A or B)',     roles: ['lender'] },
-        { key: 'SETTLE',  action: 'Pay invoice',                           permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
-        { key: 'KYC_OP',  action: 'Verify or reject KYC',                  permitted: 'Compliance Officer',           roles: ['kyc_officer'] },
-        { key: 'KYC_VW',  action: 'View KYC status',                       permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
-        { key: 'VIEW',    action: 'View chain, balances, QR, JSON',        permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
-        { key: 'VERIFY',  action: 'Run validity / passport check',         permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] }
+        { key: 'ISSUE',           action: 'Issue invoice',                         permitted: 'Seller',                       roles: ['seller'] },
+        { key: 'ACCEPT',          action: 'Accept invoice (debt confirmation)',    permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'REQUEST_FINANCE', action: 'Request financing & choose lender',     permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'FINANCE',         action: 'Finance invoice (requested lender)',    permitted: 'Nominated Lender (A or B)',     roles: ['lender'] },
+        { key: 'SETTLE',          action: 'Pay invoice',                           permitted: 'Invoice\'s own Buyer',          roles: ['buyer'] },
+        { key: 'KYC_OP',          action: 'Verify or reject KYC',                  permitted: 'Compliance Officer',           roles: ['kyc_officer'] },
+        { key: 'KYC_VW',          action: 'View KYC status',                       permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
+        { key: 'VIEW',            action: 'View chain, balances, QR, JSON',        permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] },
+        { key: 'VERIFY',          action: 'Run validity / passport check',         permitted: 'All roles',                    roles: ['seller', 'buyer', 'lender', 'kyc_officer', 'auditor'] }
       ];
 
       let chain = [];
@@ -2482,17 +2485,40 @@
               }],
               issuedSig: shortSig,
               acceptedSig: null,
+              finReqSig: null,
               financedSig: null,
               paidSig: null
             };
           } else if (b.action === 'ACCEPT' && invoices[key]) {
-            const nomId = b.nominatedLenderId || 'none';
             invoices[key].status = 'ACCEPTED';
-            invoices[key].nominatedLenderId = nomId;
-            invoices[key].nominatedLenderName = getLenderName(nomId);
             invoices[key].acceptedSig = shortSig;
             invoices[key].events.push({
               action: 'ACCEPT',
+              actorId: b.actorId,
+              actor: b.actor,
+              blockIndex: b.index,
+              blockHash: b.hash,
+              signature: b.signature,
+              keyFingerprint: b.keyFingerprint,
+              timestamp: b.timestamp,
+              prevHash: b.prevHash,
+              amount: amt,
+              terms: Number(b.terms),
+              baseRate: 0,
+              spread: 0,
+              effectiveRate: 0,
+              buyerId: b.buyerId || invoices[key].buyerId,
+              nominatedLenderId: '',
+              fingerprint: b.fingerprint
+            });
+          } else if (b.action === 'REQUEST_FINANCE' && invoices[key]) {
+            const nomId = b.nominatedLenderId || 'lender_a';
+            invoices[key].status = 'FINANCE_REQUESTED';
+            invoices[key].nominatedLenderId = nomId;
+            invoices[key].nominatedLenderName = getLenderName(nomId);
+            invoices[key].finReqSig = shortSig;
+            invoices[key].events.push({
+              action: 'REQUEST_FINANCE',
               actorId: b.actorId,
               actor: b.actor,
               blockIndex: b.index,
@@ -2626,13 +2652,33 @@
           if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
             return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
           }
-          // R13: Buyer lender nomination must be valid (lender_a, lender_b, or none) & KYC verified if lender chosen
-          const nomId = b.nominatedLenderId;
-          if (!['lender_a', 'lender_b', 'none'].includes(nomId)) {
-            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} must choose Lender A, Lender B, or Direct Pay Only when accepting.` };
+          return { ok: true };
+        }
+
+        if (b.action === 'REQUEST_FINANCE') {
+          if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
+          if (inv.status === 'ISSUED') return { ok: false, reason: `Rejected (R2): ${inv.buyerName} must accept ${b.invoiceNo} before requesting financing.` };
+          if (inv.status === 'FINANCE_REQUESTED') return { ok: false, reason: `Rejected: Financing already requested for ${b.invoiceNo} (${inv.nominatedLenderName}).` };
+          if (inv.status === 'FINANCED') return { ok: false, reason: `Rejected (R3): ${b.invoiceNo} is already financed.` };
+          if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
+          // R10: Own buyer only
+          if (b.actorId !== inv.buyerId) {
+            return { ok: false, reason: `Rejected (R10): Only ${inv.buyerName} (this invoice's buyer) can request financing for ${b.invoiceNo}.` };
           }
-          if (nomId !== 'none' && (!kycState[nomId] || kycState[nomId].status !== 'VERIFIED')) {
-            return { ok: false, reason: `Rejected (R9): Nominated financier ${getLenderName(nomId)} is not KYC verified.` };
+          // R13: Valid buyer-selected lender
+          const nomId = b.nominatedLenderId;
+          if (!['lender_a', 'lender_b'].includes(nomId)) {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} must choose Lender A or Lender B when requesting financing.` };
+          }
+          // R9: KYC gate for buyer, seller, and chosen lender
+          if (!kycState[inv.buyerId] || kycState[inv.buyerId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): ${inv.buyerName} is not KYC verified.` };
+          }
+          if (!kycState.seller || kycState.seller.status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Sharma Textiles is not KYC verified.` };
+          }
+          if (!kycState[nomId] || kycState[nomId].status !== 'VERIFIED') {
+            return { ok: false, reason: `Rejected (R9): Chosen financier ${getLenderName(nomId)} is not KYC verified.` };
           }
           return { ok: true };
         }
@@ -2641,13 +2687,13 @@
           if (!inv) return { ok: false, reason: `Rejected: Invoice ${b.invoiceNo} not found.` };
           if (inv.status === 'SETTLED') return { ok: false, reason: `Rejected (R6): ${b.invoiceNo} is already settled and closed.` };
           if (inv.status === 'FINANCED') return { ok: false, reason: `Rejected (R3): Double financing blocked — ${b.invoiceNo} was already financed by ${inv.financedByName}.` };
-          if (inv.status !== 'ACCEPTED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} has not been accepted by ${inv.buyerName} yet.` };
-          // R13: Only buyer-nominated lender may finance
-          if (!inv.nominatedLenderId || inv.nominatedLenderId === 'none') {
-            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} selected Direct Pay Only (no lender financing authorized) for ${b.invoiceNo}.` };
+          if (inv.status === 'ISSUED') return { ok: false, reason: `Rejected (R2): ${b.invoiceNo} has not been accepted by ${inv.buyerName} yet.` };
+          // R13: Separate Finance Request required + only buyer-chosen lender may finance
+          if (inv.status !== 'FINANCE_REQUESTED' || !inv.nominatedLenderId) {
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} accepted ${b.invoiceNo} but has not submitted a Request for Finance yet.` };
           }
           if (b.actorId !== inv.nominatedLenderId) {
-            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} chose ${inv.nominatedLenderName} to finance ${b.invoiceNo} — ${getPartyName(b.actorId)} is not authorized.` };
+            return { ok: false, reason: `Rejected (R13): ${inv.buyerName} requested financing from ${inv.nominatedLenderName} for ${b.invoiceNo} — ${getPartyName(b.actorId)} is not authorized.` };
           }
           // R9: KYC gate for lender, seller, buyer
           if (!kycState[b.actorId] || kycState[b.actorId].status !== 'VERIFIED') {
@@ -2924,7 +2970,7 @@
           actorId: 'buyer',
           actor: 'Metro Retail',
           buyerId: 'buyer',
-          nominatedLenderId: 'lender_a',
+          nominatedLenderId: '',
           amount: 200000,
           terms: 60,
           baseRate: 0,
@@ -2932,6 +2978,21 @@
           effectiveRate: 0,
           fingerprint: fp101
         }, 'buyer', '2026-12-15T09:07:00Z');
+
+        await appendSeedBlock({
+          action: 'REQUEST_FINANCE',
+          invoiceNo: 'INV-101',
+          actorId: 'buyer',
+          actor: 'Metro Retail',
+          buyerId: 'buyer',
+          nominatedLenderId: 'lender_a',
+          amount: 200000,
+          terms: 60,
+          baseRate: 0,
+          spread: 0,
+          effectiveRate: 0,
+          fingerprint: fp101
+        }, 'buyer', '2026-12-15T09:07:30Z');
 
         const base101 = LENDER_BASE_RATES.lender_a; // 9.5%
         const adv101 = computeAdvance(200000, base101, 60); // 1,96,877
@@ -3558,12 +3619,13 @@
 
         list.innerHTML = invoices.map((inv) => {
           let pillClass = 'status-neutral';
-          let statusLabel = 'Issued (Awaiting Buyer Choice)';
+          let statusLabel = 'Issued (Awaiting Acceptance)';
           if (inv.status === 'ACCEPTED') {
             pillClass = 'status-untrusted';
-            statusLabel = inv.nominatedLenderId === 'none'
-              ? 'Accepted · Direct Pay Only'
-              : `Accepted · Chosen: ${inv.nominatedLenderName}`;
+            statusLabel = 'Accepted (Direct Pay or Request Finance)';
+          } else if (inv.status === 'FINANCE_REQUESTED') {
+            pillClass = 'status-untrusted';
+            statusLabel = `Finance Requested · ${inv.nominatedLenderName}`;
           } else if (inv.status === 'FINANCED') {
             pillClass = 'status-valid';
             statusLabel = `Financed by ${inv.financedByName}`;
@@ -3581,26 +3643,24 @@
           const advA = computeAdvance(inv.faceValue, effA, inv.terms);
           const advB = computeAdvance(inv.faceValue, effB, inv.terms);
 
-          const targetLenderId = inv.nominatedLenderId && inv.nominatedLenderId !== 'none'
-            ? inv.nominatedLenderId
-            : (role === 'lender' ? userId : 'lender_a');
+          const targetLenderId = inv.nominatedLenderId || (role === 'lender' ? userId : 'lender_a');
           const previewBase = LENDER_BASE_RATES[targetLenderId] || 9.5;
           const previewEff = previewBase + liveSpread;
           const previewAdv = computeAdvance(inv.faceValue, previewEff, inv.terms);
 
           const rateSummary = inv.effectiveRate !== null
             ? `Effective ${inv.effectiveRate}% (Base ${inv.baseRate}% + ${inv.spread}% for Rating ${liveRating})`
-            : (inv.status === 'ACCEPTED' && inv.nominatedLenderId === 'none'
-              ? `Direct Pay Only (${formatINR(inv.faceValue)} on due date)`
-              : inv.status === 'ACCEPTED'
-                ? `${inv.nominatedLenderName} (${previewBase}% + ${liveSpread}% = ${previewEff}% -> ${formatINR(previewAdv)})`
-                : `Rating ${liveRating} (+${liveSpread}%): Lender A ${effA}% (${formatINR(advA)}) · Lender B ${effB}% (${formatINR(advB)})`);
+            : inv.status === 'FINANCE_REQUESTED'
+              ? `Requested ${inv.nominatedLenderName}: ${previewBase}% + ${liveSpread}% = ${previewEff}% -> ${formatINR(previewAdv)}`
+              : `Rating ${liveRating} (+${liveSpread}%): Lender A ${effA}% (${formatINR(advA)}) · Lender B ${effB}% (${formatINR(advB)})`;
 
           const payoutText = inv.payoutAmount !== null
             ? `Seller received ${formatINR(inv.payoutAmount)} now`
-            : (inv.nominatedLenderId === 'none'
-              ? `No early financing requested by ${inv.buyerName}`
-              : `Chosen financier: ${inv.nominatedLenderName || 'Buyer picks on Accept'}`);
+            : inv.status === 'FINANCE_REQUESTED'
+              ? `Awaiting ${inv.nominatedLenderName} disbursement (${formatINR(previewAdv)})`
+              : inv.status === 'ACCEPTED'
+                ? 'No financing requested yet (optional)'
+                : `Awaiting ${inv.buyerName}'s acceptance first`;
 
           let actionsHtml = '';
           let restrictionNote = '';
@@ -3608,48 +3668,59 @@
           if (role === 'buyer') {
             const isOwnBuyer = userId === inv.buyerId;
             const canAccept = inv.status === 'ISSUED';
+            const canReqFinance = inv.status === 'ACCEPTED';
             const canPay = inv.status !== 'SETTLED';
-            const lenderPickerHtml = canAccept ? `
-              <select class="input" data-lender-select="${escapeHtml(inv.invoiceNo)}" aria-label="Choose lender to finance ${escapeHtml(inv.invoiceNo)}" style="flex:1 1 260px;" ${isOwnBuyer ? '' : 'disabled'}>
-                <option value="lender_a">Lender A — ${effA}% eff. (${formatINR(advA)} advance)</option>
-                <option value="lender_b">Lender B — ${effB}% eff. (${formatINR(advB)} advance)</option>
-                <option value="none">Direct Pay Only (No lender financing)</option>
-              </select>
-            ` : '';
+            const acceptBtnHtml = canAccept
+              ? `<button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Accept as ' + escapeHtml(inv.buyerName) : 'Accept (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
+              : `<button class="btn btn-locked" type="button" disabled>Accepted ✓</button>`;
+
+            const reqFinanceHtml = canReqFinance
+              ? `<select class="input" data-lender-select="${escapeHtml(inv.invoiceNo)}" aria-label="Choose lender to request finance for ${escapeHtml(inv.invoiceNo)}" style="flex:1 1 250px;" ${isOwnBuyer ? '' : 'disabled'}>
+                   <option value="lender_a">Lender A — ${effA}% eff. (${formatINR(advA)} advance)</option>
+                   <option value="lender_b">Lender B — ${effB}% eff. (${formatINR(advB)} advance)</option>
+                 </select>
+                 <button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="requestFinance" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Request Finance (Optional)' : 'Request Finance (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
+              : (inv.status === 'FINANCE_REQUESTED'
+                ? `<button class="btn btn-locked" type="button" disabled>Requested: ${escapeHtml(inv.nominatedLenderName)}</button>`
+                : '');
+
             actionsHtml = `
-              ${canAccept
-                ? `${lenderPickerHtml}<button class="btn ${isOwnBuyer ? 'btn-primary' : 'btn-locked'}" type="button" data-action="accept" data-inv="${escapeHtml(inv.invoiceNo)}">${isOwnBuyer ? 'Accept &amp; Choose Lender' : 'Accept (' + escapeHtml(inv.buyerName) + ' only)'}</button>`
-                : `<button class="btn btn-locked" type="button" disabled>Accepted (${escapeHtml(inv.nominatedLenderName || 'Done')})</button>`}
+              ${acceptBtnHtml}
+              ${reqFinanceHtml}
               <button class="btn ${canPay && isOwnBuyer ? 'btn-valid' : 'btn-locked'}" type="button" data-action="settle" data-inv="${escapeHtml(inv.invoiceNo)}">
                 ${!canPay ? 'Settled (Closed — R6)' : (isOwnBuyer ? `Pay ${formatINR(inv.faceValue)} to ${escapeHtml(inv.holderName)}` : `Pay (${escapeHtml(inv.buyerName)} only)`)}
               </button>
             `;
             restrictionNote = isOwnBuyer
-              ? `You are ${inv.buyerName} (this invoice's buyer). Compare Lender A (9.5% base) vs Lender B (11% base) and nominate who may finance.`
-              : `Viewing as ${currentSession.name}. Only ${inv.buyerName} can accept, nominate lender, or pay this invoice (Rule R10).`;
+              ? (canReqFinance
+                ? `Accepted! Either Pay ${formatINR(inv.faceValue)} directly when due, OR separately Request Finance by picking Lender A (9.5% base) / Lender B (11% base).`
+                : `You are ${inv.buyerName} (this invoice's buyer). Step 1: Accept Invoice; Step 2 (Optional): Request Finance or Pay directly.`)
+              : `Viewing as ${currentSession.name}. Only ${inv.buyerName} can accept, request finance, or pay this invoice (Rule R10).`;
           } else if (role === 'lender') {
             const lenderLabel = userId === 'lender_b' ? 'Lender B' : 'Lender A';
             const myBase = LENDER_BASE_RATES[userId] || 9.5;
             const myEff = myBase + liveSpread;
-            const isNominatedForMe = inv.status === 'ACCEPTED' && inv.nominatedLenderId === userId;
+            const isNominatedForMe = inv.status === 'FINANCE_REQUESTED' && inv.nominatedLenderId === userId;
             actionsHtml = `
               <button class="btn ${isNominatedForMe ? 'btn-primary' : 'btn-locked'}" type="button" data-action="finance" data-inv="${escapeHtml(inv.invoiceNo)}">
                 Finance as ${escapeHtml(lenderLabel)} (${myEff}%)
               </button>
             `;
             if (inv.status === 'ISSUED') {
-              restrictionNote = `Awaiting ${inv.buyerName}'s acceptance and lender selection (Rules R2 / R13).`;
+              restrictionNote = `Awaiting ${inv.buyerName}'s acceptance (Rule R2).`;
             } else if (inv.status === 'ACCEPTED') {
+              restrictionNote = `${inv.buyerName} accepted the invoice, but has not requested financing yet (Rule R13).`;
+            } else if (inv.status === 'FINANCE_REQUESTED') {
               restrictionNote = isNominatedForMe
-                ? `${inv.buyerName} nominated you (${lenderLabel}) at ${myEff}% effective! Ready to disburse.`
-                : `Blocked (R13): ${inv.buyerName} chose ${inv.nominatedLenderName}. Clicking demonstrates R13 rejection.`;
+                ? `${inv.buyerName} requested financing from you (${lenderLabel}) at ${myEff}% effective! Ready to disburse.`
+                : `Blocked (R13): ${inv.buyerName} requested ${inv.nominatedLenderName}. Clicking demonstrates R13 rejection.`;
             } else if (inv.status === 'FINANCED') {
               restrictionNote = `Already financed by ${inv.financedByName}. Clicking demonstrates double-financing rejection (R3).`;
             } else {
               restrictionNote = `Settled & closed (R6).`;
             }
           } else if (role === 'seller') {
-            restrictionNote = `Seller view: ${inv.buyerName} accepts & picks the lender (R10/R13); only the buyer-chosen lender finances.`;
+            restrictionNote = `Seller view: ${inv.buyerName} accepts first, then optionally requests financing from a chosen lender (R10/R13).`;
           } else if (role === 'kyc_officer') {
             restrictionNote = 'Compliance Officer view: use the KYC panel above to verify/reject parties.';
           } else {
@@ -3704,16 +3775,21 @@
                     </div>
                     <div class="agree-step ${inv.acceptedSig ? 'done' : ''}">
                       <strong>${inv.acceptedSig ? '✓' : '○'} 2. Accepted</strong>
-                      <span>${escapeHtml(inv.buyerName)}${inv.nominatedLenderName ? ' → ' + escapeHtml(inv.nominatedLenderName) : ''}</span>
+                      <span>${escapeHtml(inv.buyerName)}</span>
                       <span class="agree-sig mono">${inv.acceptedSig ? 'sig:' + escapeHtml(inv.acceptedSig) : 'Pending'}</span>
                     </div>
+                    <div class="agree-step ${inv.finReqSig ? 'done' : ''}">
+                      <strong>${inv.finReqSig ? '✓' : '○'} 3. Fin. Req</strong>
+                      <span>${escapeHtml(inv.nominatedLenderName || 'Optional')}</span>
+                      <span class="agree-sig mono">${inv.finReqSig ? 'sig:' + escapeHtml(inv.finReqSig) : (inv.status === 'SETTLED' ? 'Skipped' : 'Optional')}</span>
+                    </div>
                     <div class="agree-step ${inv.financedSig ? 'done' : ''}">
-                      <strong>${inv.financedSig ? '✓' : '○'} 3. Financed</strong>
-                      <span>${escapeHtml(inv.financedByName || inv.nominatedLenderName || 'Buyer-Chosen Lender')}</span>
-                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : 'Pending'}</span>
+                      <strong>${inv.financedSig ? '✓' : '○'} 4. Financed</strong>
+                      <span>${escapeHtml(inv.financedByName || inv.nominatedLenderName || 'Lender')}</span>
+                      <span class="agree-sig mono">${inv.financedSig ? 'sig:' + escapeHtml(inv.financedSig) : (inv.status === 'SETTLED' && !inv.finReqSig ? 'Skipped' : 'Pending')}</span>
                     </div>
                     <div class="agree-step ${inv.paidSig ? 'done' : ''}">
-                      <strong>${inv.paidSig ? '✓' : '○'} 4. Paid</strong>
+                      <strong>${inv.paidSig ? '✓' : '○'} 5. Paid</strong>
                       <span>${escapeHtml(inv.buyerName)}</span>
                       <span class="agree-sig mono">${inv.paidSig ? 'sig:' + escapeHtml(inv.paidSig) : 'Pending'}</span>
                     </div>
@@ -3847,8 +3923,9 @@
         const orderedMilestones = [
           { action: 'ISSUE', label: '1. Issued (Seller)' },
           { action: 'ACCEPT', label: '2. Accepted (Buyer)' },
-          { action: 'FINANCE', label: '3. Financed (Lender)' },
-          { action: 'SETTLE', label: '4. Paid (Buyer)' }
+          { action: 'REQUEST_FINANCE', label: '3. Finance Requested (Buyer · Optional)' },
+          { action: 'FINANCE', label: '4. Financed (Chosen Lender)' },
+          { action: 'SETTLE', label: '5. Paid (Buyer)' }
         ];
 
         const trailRows = orderedMilestones.map((m) => {
@@ -4031,8 +4108,8 @@
 
           const extraMeta = b.action === 'FINANCE'
             ? `Base ${b.baseRate}% + Spread ${b.spread}% = ${b.effectiveRate}% eff.`
-            : b.action === 'ACCEPT'
-              ? `Chosen lender: ${getLenderName(b.nominatedLenderId || 'none')}`
+            : b.action === 'REQUEST_FINANCE'
+              ? `Requested lender: ${getLenderName(b.nominatedLenderId || '')}`
               : (b.terms ? `${b.terms}d` : '—');
 
           const tamperControls = idx > 0
@@ -4188,13 +4265,42 @@
         const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
         if (!inv) return;
 
+        isBusy = true;
+        try {
+          const res = await proposeSignedAction({
+            action: 'ACCEPT',
+            invoiceNo: inv.invoiceNo,
+            claimedActorId: currentSession.id,
+            signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
+            buyerId: inv.buyerId,
+            nominatedLenderId: '',
+            amount: inv.faceValue,
+            terms: inv.terms,
+            fingerprint: inv.fingerprint
+          });
+          await renderAll();
+          showAlert(res.ok
+            ? `Signed & mined: ${inv.buyerName} accepted ${inv.invoiceNo}. You can now pay directly when due OR separately Request Finance.`
+            : res.reason, res.ok);
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function handleRequestFinance(invoiceNo) {
+        if (isBusy) return;
+        hideAlert();
+        const { invoices } = replayLedger(chain);
+        const inv = invoices.find((i) => i.invoiceNo === invoiceNo);
+        if (!inv) return;
+
         const lenderSel = document.querySelector(`select[data-lender-select="${inv.invoiceNo}"]`);
         const nominatedLenderId = lenderSel ? lenderSel.value : 'lender_a';
 
         isBusy = true;
         try {
           const res = await proposeSignedAction({
-            action: 'ACCEPT',
+            action: 'REQUEST_FINANCE',
             invoiceNo: inv.invoiceNo,
             claimedActorId: currentSession.id,
             signingPrivateJwk: simKeys[currentSession.id] ? simKeys[currentSession.id].privateJwk : null,
@@ -4206,7 +4312,7 @@
           });
           await renderAll();
           showAlert(res.ok
-            ? `Signed & mined: ${inv.buyerName} accepted ${inv.invoiceNo} and chose ${getLenderName(nominatedLenderId)}.`
+            ? `Signed & mined: ${inv.buyerName} requested financing for ${inv.invoiceNo} from ${getLenderName(nominatedLenderId)}.`
             : res.reason, res.ok);
         } finally {
           isBusy = false;
@@ -4321,7 +4427,7 @@
             claimedActorId: target.buyerId, // Claims buyer identity
             signingPrivateJwk: simKeys.seller.privateJwk, // Signed with Seller key!
             buyerId: target.buyerId,
-            nominatedLenderId: 'lender_a',
+            nominatedLenderId: '',
             amount: target.faceValue,
             terms: target.terms,
             fingerprint: target.fingerprint
@@ -4573,6 +4679,7 @@
         const action = btn.dataset.action;
         const invNo = btn.dataset.inv;
         if (action === 'accept') await handleAccept(invNo);
+        else if (action === 'requestFinance') await handleRequestFinance(invNo);
         else if (action === 'finance') await handleFinance(invNo);
         else if (action === 'settle') await handleSettle(invNo);
         else if (action === 'passport') {

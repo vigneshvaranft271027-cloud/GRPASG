@@ -25,8 +25,10 @@
   - `buyer_b` — **Urban Mart** (Rating **B**, `+3%` spread)
   - `buyer_c` — **QuickBazaar** (Rating **C**, `+6%` spread, seeded `Pending`)
 - Added competing lender base rates (`LENDER_BASE_RATES`): **Lender A = `9.5%` p.a.** vs **Lender B = `11.0%` p.a.** (paired with buyer credit spread `A +0%`, `B +3%`, `C +6%`).
-- When accepting an invoice (`ACCEPT`), the Buyer compares Lender A vs Lender B advances and chooses **`nominatedLenderId`** (`lender_a`, `lender_b`, or `none` for Direct Pay Only), signed into the hashed `ACCEPT` block (`nominatedLenderId` also carried in compact `#verify=` QR passports).
-- Added ledger rule **`R13`**: only the buyer-nominated lender can execute `FINANCE` on that invoice (trying as the non-nominated lender or on a Direct Pay Only invoice is rejected and logged).
+- Separated **Acceptance (`ACCEPT`)** and **Financing Request (`REQUEST_FINANCE`)** into two distinct buyer-signed on-chain steps:
+  1. `ACCEPT` purely confirms the invoice (`ACCEPTED`) — the buyer can simply pay the seller directly on maturity without involving a lender.
+  2. `REQUEST_FINANCE` (optional) lets the buyer separately compare Lender A vs Lender B and pick **`nominatedLenderId`** (`lender_a` or `lender_b`), transitioning the invoice to `FINANCE_REQUESTED` (`nominatedLenderId` carried in compact `#verify=` QR passports).
+- Added ledger rule **`R13`**: `FINANCE` is blocked unless the buyer submitted a separate `REQUEST_FINANCE` block AND the signing lender matches `inv.nominatedLenderId` (non-nominated lenders or plain `ACCEPTED` invoices without a finance request are rejected and logged).
 - `FINANCE` blocks lock `baseRate`, `spread`, `effectiveRate`, and `amount` (advance); ledger rule **`R11`** verifies both the lender's base rate and the buyer rating spread.
 
 ### Feature 3: Invoice Passport with QR & Offline Verify View
@@ -48,7 +50,7 @@
 | Rule / Feature | Location in `index.html` | Details |
 |---|---|---|
 | Demo Accounts & SHA-256 Hashes | `DEMO_ACCOUNTS` (line 1909), `authenticate` (line 2299) | 8 accounts; compares `await sha256(password)` against stored hash |
-| Permission Table (`R8`, `R12`) | `ROLE_PERMISSIONS` (line 2039), `ACCESS_MATRIX_ROWS` (line 2051) | Enforces action permissions per role (`ISSUE`, `ACCEPT`, `FINANCE`, `SETTLE`, `KYC_VERIFY`, `KYC_REJECT`) |
+| Permission Table (`R8`, `R12`) | `ROLE_PERMISSIONS`, `ACCESS_MATRIX_ROWS` (`index.html`) | Enforces action permissions per role (`ISSUE`, `ACCEPT`, `REQUEST_FINANCE`, `FINANCE`, `SETTLE`, `KYC_VERIFY`, `KYC_REJECT`) |
 | ECDSA P-256 Keygen & Signing | `generatePartyKeyPairs` (line 2159), `signActionPayload` (line 2224), `verifySignatureWithJwk` / `verifySignatureWithRaw` | Web Crypto P-256 keys (JWK for chain/storage + raw uncompressed base64url for QR) |
 | Auth & Signature Verification (`a`–`c`) | `verifyBlockAuthAndSignature` (line 2358) | Verifies (a) registry membership, (b) `R8`/`R12` role, (c) ECDSA signature |
 | Ledger Replay | `replayLedger` (line 2391) | Replays balances, KYC status/ratings, and invoice event trails solely from blocks |
@@ -93,11 +95,12 @@
 2. **1:00–2:15 — Invoice Creation & Competing Lender Offers (`seller`)**
    - Quick switch to **`seller`**. Compare offers for `₹2,00,000`, `60-day` on **Urban Mart (Rating B, `+3%`)**: Lender A (`9.5% + 3% = 12.5%` → `₹1,95,890`) vs Lender B (`11% + 3% = 14%` → `₹1,95,397`). Issue `INV-103` to **Urban Mart (Rating B)**.
    - Click **Forgery attempt** to demonstrate Seller impersonating Buyer fails ECDSA signature check.
-3. **2:15–3:30 — Buyer Acceptance & Lender Nomination (`buyer`, `buyer_b`)**
-   - Quick switch to **`buyer` (Metro Retail)** and show Metro Retail cannot accept or nominate lender on Urban Mart's `INV-103` (`R10`).
-   - Quick switch to **`buyer_b` (Urban Mart)**, select **Lender A (12.5% eff.)** (or **Direct Pay Only**) in the lender dropdown, and click **Accept & Choose Lender**.
+3. **2:15–3:30 — Separate Acceptance & Financing Request (`buyer`, `buyer_b`)**
+   - Quick switch to **`buyer` (Metro Retail)** and show Metro Retail cannot accept or request finance on Urban Mart's `INV-103` (`R10`).
+   - Quick switch to **`buyer_b` (Urban Mart)** and click **Accept as Urban Mart** (`ACCEPT` — pure debt acceptance, no lender locked yet).
+   - Point out **Pay** is already active (direct settlement option), OR pick **Lender A (12.5% eff.)** and click **Request Finance (Optional)** (`REQUEST_FINANCE`).
 4. **3:30–4:30 — Nominated Lender Enforcement & Disbursement (`lender_b`, `lender_a`)**
-   - Quick switch to **`lender_b`** and try financing `INV-103` → rejected under **`R13`** (*Urban Mart chose Lender A — Lender B is not authorized*) and logged to **Rejected-Attempts Log**.
+   - Quick switch to **`lender_b`** and try financing `INV-103` → rejected under **`R13`** (*Urban Mart requested financing from Lender A — Lender B is not authorized*) and logged to **Rejected-Attempts Log**.
    - Quick switch to **`lender_a`**, finance `INV-103` (`₹1,95,890`), then try clicking Finance a second time → rejected under **`R3`** (double financing blocked).
 5. **4:30–5:30 — Passport QR on Second Phone & Signed Invoice (`auditor` + Phone)**
    - Quick switch to **`auditor`**. Click **Passport & QR** on `INV-103` and scan/open the `#verify=` QR on a second phone (or paste downloaded JSON into **Verify passport**) → shows **`Passport authentic`** with signatures verified and **`matches this browser's chain: not available`** on the second device.
